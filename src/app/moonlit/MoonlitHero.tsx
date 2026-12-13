@@ -1,0 +1,151 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import localFont from "next/font/local";
+import { instrumentSans } from "@/lib/heroFonts";
+import { RESUME_DOWNLOAD_URL } from "@/components/resume/launchResumePlane";
+import { Pause, Play, ArrowUpRight } from "lucide-react";
+import ShootingStarsBackground from "@/components/ShootingStarsBackground";
+import Meadow from "./Meadow";
+import { preload } from "react-dom";
+import { assetUrl } from "@/lib/cdnAssets";
+import { vergeMaps } from "./garden";
+import { mount } from "./scene";
+import "./moon.css";
+
+const geistSerif = localFont({
+  src: "../../fonts/geist-serif.woff2",
+  weight: "400",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+});
+
+export default function MoonlitHero() {
+  const root = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(true);
+  // Start the foliage requests with the HTML, before the canvases mount.
+  for (const path of vergeMaps)
+    preload(assetUrl(path), { as: "image", crossOrigin: "anonymous" });
+  const visitor = useRef<HTMLButtonElement>(null);
+  const lantern = useRef<HTMLButtonElement>(null);
+  const sky = useRef<HTMLCanvasElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [paused, setPaused] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const stopped = paused || !visible;
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: "-1px 0px 0px" },
+    );
+    if (root.current) observer.observe(root.current);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setPaused(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    let live = true,
+      dispose: (() => void) | undefined;
+    // Defer WebGL setup past the development Strict Mode cleanup.
+    Promise.resolve()
+      .then(() => {
+        if (
+          live &&
+          canvas.current &&
+          sky.current &&
+          lantern.current &&
+          visitor.current
+        )
+          dispose = mount(
+            canvas.current,
+            sky.current,
+            lantern.current,
+            visitor.current,
+          );
+      })
+      .catch((error) => {
+        console.error(error);
+        if (live) setFailed(true);
+      });
+    return () => {
+      live = false;
+      dispose?.();
+      media.removeEventListener("change", sync);
+    };
+  }, []);
+  return (
+    <section
+      ref={root}
+      aria-label="Introduction"
+      className={"moonlit " + instrumentSans.variable}
+    >
+      <canvas className="sky" ref={sky} aria-hidden />
+      {!stopped && (
+        <div className="moonlit-meteors" aria-hidden>
+          <ShootingStarsBackground starCount={0} parallax={false} />
+        </div>
+      )}
+      <Meadow paused={stopped} />
+      <canvas
+        ref={canvas}
+        data-variant="lantern"
+        data-paused={stopped}
+        aria-hidden
+      />
+      <button
+        ref={lantern}
+        type="button"
+        hidden={failed}
+        className="lantern-trigger"
+        aria-label="Release fireflies"
+        title="Release fireflies"
+      />
+      <button
+        ref={visitor}
+        className="say-hi"
+        aria-label="Tarun’s hint: Tap on the lantern"
+        onClick={(event) => event.currentTarget.focus({ preventScroll: true })}
+      >
+        <span className="thought">Tap on the lantern</span>
+      </button>
+      <nav aria-label="Main navigation">
+        <a href="/#top">Home</a>
+        <a href="/#about">About</a>
+        <a href={RESUME_DOWNLOAD_URL}>Resume</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <section className={geistSerif.className}>
+        <div className="greeting">
+          नमस्ते <i /> I’m Tarun Dixit
+        </div>
+        <h1>
+          I design what you see.
+          <br />I code how it feels.
+        </h1>
+        <div className="actions">
+          <a href="/#work">
+            View my work <ArrowUpRight size={17} />
+          </a>
+          <a download href={RESUME_DOWNLOAD_URL}>
+            Resume
+          </a>
+        </div>
+      </section>
+      {failed ? (
+        <small>3D preview unavailable. Enable WebGL 2 to see the garden.</small>
+      ) : (
+        <div className="scene-controls" role="group" aria-label="Garden scene">
+          <button
+            type="button"
+            className="motion-toggle"
+            aria-label={paused ? "Play animation" : "Pause animation"}
+            onClick={() => setPaused(!paused)}
+          >
+            {paused ? <Play size={15} /> : <Pause size={15} />}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

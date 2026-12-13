@@ -6,6 +6,8 @@ import { useTheme } from "@/components/ThemeController";
 import { assetUrl } from "@/lib/cdnAssets";
 import { useEffect, useRef, useState } from "react";
 import "./hero-garden.css";
+import { projectPlants } from "./projection";
+import { densityForWidth, spawnSprites, WIND_STRENGTH, type Sprite } from "./plants";
 
 const FLOWER_URLS = [
   assetUrl("garden/flower-1.png"),
@@ -13,51 +15,7 @@ const FLOWER_URLS = [
 ];
 const LEAF_URLS = [assetUrl("garden/leaves.png")];
 
-const FLOWER_COUNT = 5000;
-const LEAF_COUNT = 5000;
-const FLOWER_SCALE = 10;
-const LEAF_SCALE = 7.8;
-const TERRAIN = "ushape" as const;
-const GARDEN_THICKNESS = 240;
-const CAMERA_ANGLE = -47;
-const SCENE_DEPTH = 2000;
 const SCROLL_SPEED = 1.25;
-const WIND_STRENGTH = 37;
-/** Composition tuned at this size; scales cleanly when leaving fullscreen. */
-const LAYOUT_REF_WIDTH = 1440;
-const LAYOUT_REF_HEIGHT = 900;
-
-type Sprite = {
-  type: 0 | 1;
-  /** Normalized horizontal position in [-1, 1]; scaled by current width when painting. */
-  x: number;
-  yOffset: number;
-  zOffset: number;
-  imgIndex: number;
-  scaleOffset: number;
-  rotation: number;
-  swayPhase: number;
-  swaySpeed: number;
-  relativeZ: number;
-};
-
-function densityForWidth(width: number) {
-  if (width < 800) return 0.3;
-  if (width < 1200) return 0.6;
-  return 1;
-}
-
-/** Fixed seed so reload / resize always recreate the same garden layout. */
-const SPAWN_SEED = 0x7a7a004d;
-
-function createSeededRandom(seed: number) {
-  let state = seed >>> 0;
-  return () => {
-    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-}
-
 function loadImages(
   urls: string[],
   bucket: HTMLImageElement[],
@@ -74,38 +32,7 @@ function loadImages(
   });
 }
 
-function spawnSprites(density: number): Sprite[] {
-  const flowers = Math.floor(FLOWER_COUNT * density);
-  const leaves = Math.floor(LEAF_COUNT * density);
-  const sprites: Sprite[] = [];
-  const random = createSeededRandom(SPAWN_SEED);
-
-  const make = (type: 0 | 1, index: number): Sprite => {
-    const raw = (random() - 0.5) * 2;
-    const x = Math.sign(raw) * Math.abs(raw) ** 1.2;
-    const depth = 1 - (1 - random()) ** 1.2;
-    return {
-      type,
-      x,
-      yOffset: (random() - 0.5) * GARDEN_THICKNESS,
-      zOffset: depth,
-      imgIndex: index,
-      scaleOffset: random() * 0.8 + 0.4,
-      rotation: (random() - 0.5) * 0.2,
-      swayPhase: random() * Math.PI * 2,
-      swaySpeed: random() * 0.3 + 0.7,
-      relativeZ: 0,
-    };
-  };
-
-  for (let i = 0; i < flowers; i++) sprites.push(make(0, i));
-  for (let i = 0; i < leaves; i++) sprites.push(make(1, i));
-  return sprites;
-}
-
 const courtPlantCache = new WeakMap<Sprite[], Sprite[]>();
-const depthCache = new WeakMap<Sprite[], {travel:number;visible:Sprite[]}>();
-
 function paintFrame(
   ctx: CanvasRenderingContext2D,
   width: number,
@@ -152,68 +79,12 @@ function paintFrame(
     return;
   }
 
-  const centerX = width / 2;
-  const pitch = Math.max(0.1, Math.cos((CAMERA_ANGLE * Math.PI) / 180));
-  const layoutScale = Math.min(
-    1,
-    width / LAYOUT_REF_WIDTH,
-    height / LAYOUT_REF_HEIGHT,
-  );
-  const worldSpan = width * 2.5;
-  let cached = depthCache.get(sprites);
-  if (!cached || cached.travel !== travel) {
-    const visible = cached?.visible ?? [];
-    visible.length = 0;
-    for (const sprite of sprites) {
-      sprite.relativeZ = ((sprite.zOffset * SCENE_DEPTH - travel) % SCENE_DEPTH + SCENE_DEPTH) % SCENE_DEPTH;
-      if (sprite.relativeZ > 10 && sprite.relativeZ < SCENE_DEPTH * .99) visible.push(sprite);
-    }
-    visible.sort((a,b) => b.relativeZ - a.relativeZ);
-    cached = {travel,visible};
-    depthCache.set(sprites,cached);
-  }
-  const visible = cached.visible;
-
-  // Soften only the extreme depth wrap — keep the visible bed fully opaque
-  // so soft PNG edges don't read as white/black haze on the silhouette.
-  const fadeNearEnd = 48;
-  const fadeFarStart = SCENE_DEPTH - 220;
-  const fadeFarSpan = SCENE_DEPTH - fadeFarStart;
-
-  for (let i = 0; i < visible.length; i++) {
-    const sprite = visible[i];
-    const perspective = 400 / Math.max(1, sprite.relativeZ);
-    const size =
-      perspective *
-      (sprite.type === 0 ? FLOWER_SCALE : LEAF_SCALE) *
-      sprite.scaleOffset *
-      layoutScale;
-    const worldX = sprite.x * worldSpan;
-    const x = centerX + worldX * perspective;
-    let y = height * 0.5;
-
-    if (TERRAIN === "ushape") {
-      // Same curve as before: abs(worldX)/(width*1.5), with normalized x.
-      y -= (Math.abs(sprite.x) * (5 / 3)) ** 2 * 600 * layoutScale;
-    }
-    y += sprite.yOffset * layoutScale;
-
-    const drawY = height * 0.78 + y * perspective * pitch;
-    let alpha = 1;
-    if (sprite.relativeZ < fadeNearEnd) {
-      alpha *= (sprite.relativeZ / fadeNearEnd) ** 1.35;
-    }
-    if (sprite.relativeZ > fadeFarStart) {
-      alpha *= 1 - ((sprite.relativeZ - fadeFarStart) / fadeFarSpan) ** 1.5;
-    }
-    // Drop ghost sprites — translucent paint was causing the silhouette haze.
-    if (alpha < 0.72) continue;
-
+  projectPlants(width,height,sprites,travel,(sprite,x,drawY,size,perspective,layoutScale)=>{
     const sway = Math.sin(time * sprite.swaySpeed + sprite.swayPhase) * (1 + gust * 1.6);
     const source = sprite.type === 0 ? flowers : leaves;
-    if (!source.length) continue;
+    if (!source.length) return;
     const spriteImage = source[sprite.imgIndex % source.length];
-    if (!spriteImage?.complete) continue;
+    if (!spriteImage?.complete) return;
 
     ctx.save();
     ctx.globalAlpha = 1;
@@ -230,19 +101,22 @@ function paintFrame(
       spriteImage.height * size * 0.05,
     );
     ctx.restore();
-  }
+  });
 }
 
 export default function HeroGarden({
   placement = "hero",
   flowerPalette = "mixed",
+  paused,
   storm = false,
 }: {
   placement?: "hero" | "footer" | "court";
   flowerPalette?: "mixed" | "white";
+  paused?: boolean;
   storm?: boolean;
 } = {}) {
-  const { reducedMotion } = useTheme();
+  const { reducedMotion: preference } = useTheme();
+  const reducedMotion = paused ?? preference;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Read inside the animation loop so toggling rain doesn't restart the garden.
   const stormRef = useRef(storm);

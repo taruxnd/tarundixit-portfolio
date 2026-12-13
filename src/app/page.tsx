@@ -5,7 +5,7 @@ import AboutBentoGrid from "@/components/about-bento/AboutBentoGrid";
 import AboutMusicShelf from "@/components/about-music/AboutMusicShelf";
 import "@/components/about-page/about-page.css";
 import "@/components/about-page/about-page-road.css";
-import Hero from "@/components/Hero";
+import MoonlitHero from "./moonlit/MoonlitHero";
 import WorkStrip from "@/components/WorkStrip";
 
 import "./home-spacing.css";
@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <>
     <main id="top">
-      <Hero />
+      <MoonlitHero />
       <WorkStrip />
       <AboutPageHero id="about" />
       <PolaroidTimeline />

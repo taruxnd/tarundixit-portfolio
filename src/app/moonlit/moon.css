@@ -1,0 +1,322 @@
+.moonlit {
+  height: 100svh;
+  min-height: 360px;
+  --ui-size: clamp(14px, min(1.65svh, 1.65vw), 30px);
+  --nav-space: clamp(12px, 12svh - 68px, 4svh);
+  --action-size: clamp(14px, min(1.8svh, 1.92vw), 34px);
+  --corner-space: clamp(10px, 2svh, 36px);
+  grid-template-columns: minmax(0, 1fr);
+  background: #090809;
+  position: relative;
+  color: white;
+  text-align: center;
+  font-family: var(--font-hero-instrument-sans), sans-serif;
+  display: grid;
+  grid-template-rows: var(--nav-space) auto 1fr 20%;
+  isolation: isolate;
+}
+.moonlit > canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.moonlit > .sky {
+  z-index: -3;
+}
+.moonlit-meteors {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.moonlit > .hero-garden {
+  z-index: -2;
+  --hero-rail-height: 0px;
+}
+.moonlit nav,
+.moonlit .actions a,
+.moonlit .scene-controls {
+  display: flex;
+  align-items: center;
+  border: 1px solid #fff5;
+  background: linear-gradient(#ffffff20, #ffffff06);
+  border-radius: 60px;
+  box-shadow:
+    inset 0 1px 6px #fff2,
+    0 4px 14px #0004;
+  backdrop-filter: blur(10px);
+}
+.moonlit nav {
+  grid-row: 2;
+  justify-self: center;
+  padding: 0 1em;
+  font-size: var(--ui-size);
+  gap: min(1vw, 1.2em);
+}
+.moonlit nav a {
+  padding: 0.95em 0.75em;
+  line-height: 1.5;
+  color: #ddd;
+}
+.moonlit nav a:hover {
+  color: white;
+}
+.moonlit section {
+  grid-row: 3;
+  align-self: center;
+  width: 100%;
+  padding: 0 12px;
+}
+.moonlit .greeting,
+.moonlit .actions {
+  font-family: var(--font-hero-instrument-sans), sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  font-size: clamp(15px, min(2.1svh, 2.3vw), 40px);
+}
+.moonlit i {
+  width: 2em;
+  height: 2em;
+  border-radius: 22%;
+  background: center/cover url(/profile/tarun-avatar-kid.jpg);
+}
+.moonlit h1 {
+  /* Hold the two lines through split windows and give wide screens a little extra scale. */
+  font-size: min(9.45vw, 8.25svh, max(6.5svh, 6.35vw));
+  text-wrap: balance;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  margin: clamp(8px, 3svh - 8px, 2.1svh) auto 0;
+}
+.moonlit .actions {
+  margin-top: clamp(12px, 5svh - 14px, 3.5svh);
+  font-size: var(--action-size);
+}
+.moonlit .actions a {
+  padding: 0 1.45em;
+  min-height: 44px;
+  height: 3.06em;
+  gap: 0.65em;
+  transition: transform 0.2s;
+}
+.moonlit .actions a:hover {
+  transform: translateY(-2px);
+}
+.moonlit .actions a:first-child {
+  color: #111;
+  background: white;
+  font-weight: 500;
+}
+.moonlit .scene-controls,
+.moonlit small {
+  position: absolute;
+  right: var(--corner-space);
+  bottom: max(var(--corner-space), env(safe-area-inset-bottom));
+  padding: 0.285em;
+  background: #100e0bf2;
+  backdrop-filter: none;
+  gap: 2px;
+  font-size: clamp(13px, min(1.55svh, 1.55vw), 26px);
+}
+.moonlit .scene-controls button {
+  border-radius: 30px;
+  min-height: 34px;
+  height: 2.58em;
+  padding: 0 1em;
+  color: #f4f0e8;
+  transition: background-color 0.18s;
+  cursor: pointer;
+}
+.moonlit .scene-controls button:hover {
+  background: #ffffff22;
+}
+.moonlit .scene-controls button[aria-pressed="true"] {
+  color: #221809;
+  background: #fff6de;
+}
+.moonlit .scene-controls button:focus-visible {
+  outline: 2px solid #ffbe51;
+  outline-offset: 1px;
+}
+.moonlit .scene-controls .motion-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.58em;
+  padding: 0;
+  cursor: pointer;
+}
+
+.moonlit .scene-controls svg,
+.moonlit .actions svg {
+  width: 1.08em;
+  height: 1.08em;
+}
+
+/* Scale only the background canvas on large monitors. Its internal
+   layout is tuned for a meadow roughly 900 CSS pixels high. */
+@media (min-width: 768px) and (min-height: 1000px) {
+  .moonlit > .hero-garden .hero-garden__canvas {
+    inset: 0 auto auto 0;
+    transform-origin: top left;
+    transform: scale(var(--meadow-scale, 1));
+    width: calc(100% / var(--meadow-scale, 1));
+    height: calc(100% / var(--meadow-scale, 1));
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .moonlit {
+    --nav-space: 2svh;
+    grid-template-rows: var(--nav-space) auto 1fr 18%;
+  }
+}
+@media (max-width: 767px) {
+  .moonlit {
+    --ui-size: 13px;
+    --action-size: clamp(14px, 1.8svh, 16px);
+  }
+  .moonlit .greeting {
+    font-size: clamp(15px, 2.1svh, 19px);
+  }
+}
+@media (max-height: 680px) {
+  .moonlit {
+    --nav-space: 2svh;
+    --ui-size: 13px;
+    --corner-space: 7px;
+  }
+  .moonlit h1 {
+    margin-top: 1.4svh;
+  }
+  .moonlit .actions {
+    margin-top: 2svh;
+  }
+}
+@media (max-height: 520px) {
+  .moonlit {
+    grid-template-rows: 2svh auto 1fr 23%;
+  }
+  .moonlit nav a {
+    padding-block: 0.6em;
+  }
+  .moonlit .actions a {
+    min-height: 36px;
+    height: 2.65em;
+  }
+  .moonlit .greeting {
+    font-size: 14px;
+  }
+  .moonlit i {
+    width: 1.7em;
+    height: 1.7em;
+  }
+}
+@media (max-width: 600px), (max-height: 650px) {
+  .moonlit .scene-controls {
+    bottom: max(6px, env(safe-area-inset-bottom));
+    right: 10px;
+    font-size: 13px;
+    padding: 3px;
+  }
+  .moonlit .scene-controls button {
+    min-height: 32px;
+    height: 32px;
+    padding: 0 10px;
+  }
+  .moonlit .scene-controls .motion-toggle {
+    padding: 0;
+  }
+}
+.moonlit .lantern-trigger {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  border-radius: 50%;
+  background: transparent;
+  touch-action: manipulation;
+  z-index: 1;
+}
+.moonlit .lantern-trigger:focus-visible {
+  outline: 2px solid #ffdf98;
+  outline-offset: 3px;
+}
+.moonlit .say-hi {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  aspect-ratio: 0.55;
+  min-width: 48px;
+  cursor: help;
+  border-radius: 40%;
+  z-index: 1;
+}
+.moonlit .say-hi:focus-visible {
+  outline: 2px solid #ffd696;
+}
+.say-hi .thought {
+  position: absolute;
+  bottom: calc(100% + 13px);
+  left: 50%;
+  width: max-content;
+  padding: 10px 13px;
+  border-radius: 40px;
+  color: #422913;
+  background: #fff6df;
+  font-size: clamp(14px, 1.85svh, 20px);
+  font-weight: 600;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 12px #28130455);
+  opacity: 0;
+  transform: translate(-50%, 7px) scale(0.93);
+}
+.thought::before,
+.thought::after {
+  content: "";
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+  z-index: -1;
+}
+.thought::before {
+  width: 3.2em;
+  height: 3.2em;
+  left: 35%;
+  top: -0.9em;
+  box-shadow:
+    -2em 0.4em 0 -0.3em #fff6df,
+    2em 0.38em 0 -0.23em #fff6df;
+}
+.thought::after {
+  width: 13px;
+  height: 13px;
+  bottom: -10px;
+  left: 41%;
+  box-shadow: 10px 12px 0 -3px #fff6df;
+}
+.say-hi:is(:hover, :focus) .thought {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .say-hi .thought {
+    transition:
+      opacity 0.16s,
+      transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  }
+}
+@media (max-width: 540px) {
+  .say-hi .thought {
+    left: clamp(
+      calc(84px - var(--walker-x-px)),
+      50%,
+      calc(100vw - var(--walker-x-px) - 84px)
+    );
+    padding: 10px;
+  }
+}
