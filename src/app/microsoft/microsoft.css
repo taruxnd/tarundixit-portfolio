@@ -65,7 +65,7 @@
 
 .ms-title {
   margin: 0 0 20px;
-  font: 400 clamp(38px, 5vw, 52px)/1.05 var(--font-playfair), Georgia, serif;
+  font: 400 clamp(38px, 5vw, 52px)/1.05 var(--font-geist-serif), Georgia, serif;
   letter-spacing: -0.03em;
   color: var(--note-ink);
 }
@@ -97,7 +97,7 @@
 .ms-heading {
   margin: 0 0 18px;
   color: var(--note-ink);
-  font: 400 24px/1.2 var(--font-playfair), Georgia, serif;
+  font: 400 24px/1.2 var(--font-geist-serif), Georgia, serif;
   letter-spacing: -0.02em;
 }
 

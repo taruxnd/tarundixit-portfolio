@@ -148,7 +148,7 @@
   /* The checkpost sits out past the Google office. Sizes are in em on the
    * unit so one font-size scales the whole thing. */
   --junction-x: 84%;
-  --post-scale: 1.25rem;
+  --post-scale: min(1.25rem, 2.4vw);
   --arm-len: 4.6em;
 }
 
@@ -177,90 +177,29 @@
   pointer-events: none;
 }
 
-/* Booth on the sidewalk, behind the traffic, on the office's footing. */
-.about-road__booth {
+/* Use two crops of the same artwork so the wheeled sign can move
+ * independently. Exclude the painted boom in favor of the live arm. */
+.about-road__naka {
   position: absolute;
-  left: 0;
-  bottom: 0.3em;
-  width: 2.7em;
-  height: 2.5em;
-  border-radius: 0.12em 0.12em 0 0;
-  background: linear-gradient(180deg, #e9dcc0 0%, #cdbd97 100%);
-  border: 1px solid #6b5b3a;
-  box-shadow: inset 0 0 0 0.08em rgba(255, 255, 255, 0.25);
-  z-index: 1;
+  width: 13em;
+  max-width: none;
+  height: auto;
+  bottom: -0.08em;
+  left: -6.52em;
 }
 
-.about-road__booth-roof {
-  position: absolute;
-  left: -0.3em;
-  right: -0.3em;
-  top: -0.42em;
-  height: 0.42em;
-  border-radius: 0.1em 0.1em 0 0;
-  background: linear-gradient(180deg, #a3362a, #7d2419);
-  box-shadow: 0 0.08em 0 rgba(0, 0, 0, 0.3);
+.about-road__naka--shelter {
+  clip-path: inset(0 0 0 49.5%);
 }
 
-.about-road__booth-lamp {
-  position: absolute;
-  left: 0.1em;
-  top: -0.86em;
-  width: 0.4em;
-  height: 0.4em;
-  border-radius: 50%;
-  border: 1px solid #0e0f10;
-  background: #27282b;
-  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+.about-road__naka--sign {
+  clip-path: inset(52% 59.9% 0 8%);
+  transition: transform 0.55s ease, opacity 0.35s ease;
 }
 
-.about-road__booth-lamp[data-state="red"] {
-  background: #ff3b2f;
-  box-shadow: 0 0 0.45em rgba(255, 59, 47, 0.9);
-}
-
-.about-road__booth-lamp[data-state="green"] {
-  background: #35d35a;
-  box-shadow: 0 0 0.45em rgba(53, 211, 90, 0.9);
-}
-
-.about-road__booth-sign {
-  position: absolute;
-  left: 55%;
-  top: -1.08em;
-  transform: translateX(-50%);
-  padding: 0.08em 0.3em;
-  border-radius: 0.1em;
-  border: 1px solid #b3261e;
-  background: #f8f6ef;
-  color: #b3261e;
-  font: 700 0.42em/1.2 var(--font-geist), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.about-road__booth-window {
-  position: absolute;
-  left: 0.3em;
-  top: 1.05em;
-  width: 0.9em;
-  height: 0.6em;
-  border-radius: 0.06em;
-  background: linear-gradient(155deg, #c3d6dc 0%, #5e727d 55%, #253239 100%);
-  border: 1px solid #4a3f2a;
-}
-
-.about-road__booth-door {
-  position: absolute;
-  right: 0.3em;
-  bottom: 0;
-  width: 0.7em;
-  height: 1.3em;
-  border-radius: 0.08em 0.08em 0 0;
-  background: #6b4a2d;
-  border: 1px solid #3f2a16;
-  border-bottom: 0;
+.about-road__post.is-open .about-road__naka--sign {
+  transform: translateX(4em);
+  opacity: 0;
 }
 
 /* Boom barrier on the near curb, in front of the traffic. */
@@ -276,7 +215,7 @@
   left: -0.26em;
   bottom: 0;
   width: 0.52em;
-  height: 1.35em;
+  height: 2.46em;
   border-radius: 0.08em 0.08em 0 0;
   background: linear-gradient(90deg, #5a5b5e, #9a9b9e 45%, #3a3b3e);
   border: 1px solid #222;
@@ -285,7 +224,7 @@
 .about-road__barrier-arm {
   position: absolute;
   right: 0;
-  bottom: 1.12em;
+  bottom: 2.18em;
   width: var(--arm-len);
   height: 0.24em;
   border-radius: 0.12em;
@@ -302,143 +241,6 @@
   transform: rotate(74deg);
 }
 
-/* The constable: side view, facing the traffic, rifle across the chest. */
-.about-road__cop {
-  position: absolute;
-  left: 0.5em;
-  bottom: 0.3em;
-  width: 0.9em;
-  height: 2.35em;
-  z-index: 2;
-}
-
-.about-road__cop > span {
-  position: absolute;
-  display: block;
-}
-
-.about-road__cop-cap {
-  left: 0.08em;
-  top: 0;
-  width: 0.74em;
-  height: 0.3em;
-  border-radius: 0.3em 0.3em 0.06em 0.06em;
-  background: #1f2a44;
-  border-bottom: 0.08em solid #0f1524;
-}
-
-.about-road__cop-cap::before {
-  content: "";
-  position: absolute;
-  left: -0.2em;
-  bottom: -0.08em;
-  width: 0.34em;
-  height: 0.1em;
-  border-radius: 0.1em 0 0 0.1em;
-  background: #0f1524;
-}
-
-.about-road__cop-head {
-  left: 0.16em;
-  top: 0.24em;
-  width: 0.58em;
-  height: 0.56em;
-  border-radius: 0.26em 0.26em 0.3em 0.3em;
-  background: #b97a4a;
-}
-
-/* Eye and moustache, facing the traffic (left). */
-.about-road__cop-head::before {
-  content: "";
-  position: absolute;
-  left: 0.12em;
-  top: 0.18em;
-  width: 0.1em;
-  height: 0.1em;
-  border-radius: 50%;
-  background: #15110c;
-  box-shadow: inset 0.03em 0 0 #fff;
-}
-
-.about-road__cop-head::after {
-  content: "";
-  position: absolute;
-  left: 0.02em;
-  top: 0.36em;
-  width: 0.28em;
-  height: 0.08em;
-  border-radius: 0.04em 0.04em 0.02em 0.02em;
-  background: #2b1d12;
-}
-
-.about-road__cop-body {
-  left: 0.05em;
-  top: 0.78em;
-  width: 0.8em;
-  height: 0.82em;
-  border-radius: 0.14em 0.14em 0.06em 0.06em;
-  background: linear-gradient(180deg, #b59a5a, #9c824a);
-}
-
-.about-road__cop-belt {
-  left: 0.05em;
-  top: 1.5em;
-  width: 0.8em;
-  height: 0.12em;
-  background: #3a2a1a;
-}
-
-.about-road__cop-legs {
-  left: 0.12em;
-  top: 1.6em;
-  width: 0.66em;
-  height: 0.58em;
-  background: linear-gradient(90deg, #8c7a45 0 48%, #74633a 48% 52%, #8c7a45 52%);
-}
-
-.about-road__cop-boots {
-  left: 0.04em;
-  top: 2.14em;
-  width: 0.82em;
-  height: 0.21em;
-  border-radius: 0.1em 0.06em 0.04em 0.1em;
-  background: #15161a;
-}
-
-.about-road__cop-gun {
-  left: -0.42em;
-  top: 1.04em;
-  width: 1.5em;
-  height: 0.13em;
-  border-radius: 0.06em;
-  background: linear-gradient(90deg, #0d0e10 0 62%, #5a3a1e 62% 100%);
-  transform: rotate(-32deg);
-  transform-origin: 70% 50%;
-  box-shadow: 0 0.04em 0.06em rgba(0, 0, 0, 0.5);
-}
-
-.about-road__cop-gun::after {
-  content: "";
-  position: absolute;
-  left: 58%;
-  top: 100%;
-  width: 0.26em;
-  height: 0.16em;
-  border-radius: 0 0 0.06em 0.06em;
-  background: #0d0e10;
-}
-
-.about-road__cop-arm {
-  left: 0.02em;
-  top: 0.92em;
-  width: 0.62em;
-  height: 0.2em;
-  border-radius: 0.1em;
-  background: #b59a5a;
-  transform: rotate(-32deg);
-  transform-origin: 90% 50%;
-}
-
 /* The checkpost card: pops up on its own when a car halts. */
 .about-road__ui {
   position: absolute;
@@ -450,40 +252,41 @@
 
 .about-road__gate {
   position: absolute;
-  right: calc(100% - var(--junction-x) - 2.2rem);
-  bottom: calc(var(--road-height) + 3.3rem);
+  right: calc(100% - var(--junction-x) - 3.5rem);
+  bottom: calc(var(--road-height) + 4.65 * var(--post-scale));
   width: max-content;
-  max-width: min(16rem, calc(100vw - 2rem));
-  padding: 0.6rem 0.8rem 0.6rem;
-  border-radius: 0.85rem;
-  border: 1px solid var(--border-medium, rgba(0, 0, 0, 0.12));
-  background: var(--surface-card, rgba(255, 255, 255, 0.95));
-  color: var(--text-primary, #0a0a0a);
-  box-shadow: 0 0.6rem 1.6rem var(--shadow-medium, rgba(0, 0, 0, 0.1));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  max-width: min(18rem, 94vw);
+  padding: 0.9rem 1rem;
+  border-radius: 1.25rem;
+  background: #fffdf7;
+  color: #17191e;
+  filter: drop-shadow(0 4px 12px #0005);
   pointer-events: auto;
   text-align: left;
-  transform-origin: calc(100% - 1.4rem) 100%;
-  animation: about-road-gate-in 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  transform-origin: calc(100% - 2.25rem) 100%;
+  animation: about-road-gate-in 0.22s ease-out;
 }
 
 .about-road__gate::after {
   content: "";
   position: absolute;
-  right: 1.4rem;
-  top: 100%;
-  border: 0.42rem solid transparent;
-  border-top-color: var(--surface-card, rgba(255, 255, 255, 0.95));
-  transform: translateX(-50%);
+  right: 2rem;
+  top: calc(100% - 1px);
+  width: 1.25rem;
+  height: 0.9rem;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 90% 100%);
 }
 
 .about-road__gate--pass {
-  border-color: rgba(53, 211, 90, 0.7);
+  background: #dcfce5;
+  color: #12543a;
+  bottom: calc(var(--road-height) + 6.8 * var(--post-scale));
 }
 
 .about-road__gate--fail {
-  border-color: rgba(226, 75, 58, 0.7);
+  background: #ffe5df;
+  color: #8a281f;
 }
 
 @keyframes about-road-gate-in {
@@ -499,44 +302,44 @@
 
 .about-road__gate-q {
   margin: 0;
-  font-size: 0.86rem;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-}
-
-.about-road__gate-kicker {
-  display: block;
-  margin-bottom: 0.15rem;
-  font-size: 0.6rem;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--text-muted, #737373);
+  font: 500 0.98rem/1.35 var(--font-geist), var(--font-inter), sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .about-road__gate-actions {
   display: flex;
-  gap: 0.4rem;
-  margin-top: 0.55rem;
+  gap: 0.5rem;
+  margin-block: 0.8rem 0.7rem;
 }
 
 .about-road__gate-actions button {
-  flex: 1 1 0;
-  padding: 0.4rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid var(--btn-secondary-border, rgba(0, 0, 0, 0.12));
-  background: var(--btn-secondary-bg, rgba(255, 255, 255, 0.8));
-  color: var(--btn-secondary-text, #404040);
-  font: 600 0.78rem/1 inherit;
-  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  flex: 1;
+  min-height: 2.6rem;
+  border-radius: 0.75rem;
+  background: #ebe9e3;
+  color: #262522;
+  font-size: 0.9rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: transform 150ms ease, background 150ms ease;
 }
 
 .about-road__gate-actions button:first-child {
-  border-color: transparent;
-  background: var(--btn-primary-bg, #171717);
-  color: var(--btn-primary-text, #fff);
+  background: #222326;
+  color: white;
+}
+
+.about-road__gate-actions button:hover {
+  transform: translateY(-2px);
+}
+
+.about-road__gate-actions button:active {
+  transform: scale(0.96);
 }
 
 .about-road__gate-actions button:focus-visible {
@@ -550,7 +353,7 @@
   margin-top: 0.55rem;
   height: 0.18rem;
   border-radius: 999px;
-  background: var(--border-subtle, rgba(0, 0, 0, 0.08));
+  background: #eee9dd;
   overflow: hidden;
 }
 
@@ -559,7 +362,7 @@
   height: 100%;
   width: 100%;
   border-radius: inherit;
-  background: var(--accent, #5b5bd6);
+  background: #df9324;
   transform-origin: 0 50%;
   animation: about-road-fuse linear forwards;
   animation-duration: inherit;
@@ -578,16 +381,9 @@
   }
 }
 
-.about-road__gate-hint {
-  display: block;
-  margin-top: 0.3rem;
-  font-size: 0.6rem;
-  color: var(--text-faint, #a3a3a3);
-}
-
 @media (max-width: 767px), (max-width: 1023px) and (hover: none) and (pointer: coarse) {
   .about-road {
-    --post-scale: 0.74rem;
+    --post-scale: min(0.74rem, 2.4vw);
     --arm-len: 4.2em;
   }
 
@@ -612,16 +408,11 @@
   }
 
   .about-road__gate {
-    left: 0.75rem;
-    right: 0.75rem;
-    width: auto;
-    max-width: none;
-    bottom: calc(var(--road-height) + 2.7rem);
-    animation: none;
+    right: max(3vw, calc(16vw - 2.6rem));
   }
 
-  .about-road__gate::after {
-    display: none;
+  .about-road__gate-actions button {
+    min-height: 44px;
   }
 }
 
@@ -643,6 +434,7 @@
   }
 
   .about-road__glb-car canvas,
+  .about-road__naka--sign,
   .about-road__barrier-arm {
     transition: none;
   }

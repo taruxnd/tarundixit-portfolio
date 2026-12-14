@@ -1,7 +1,7 @@
 "use client";
 
 import { launchResumePlane } from "@/components/resume/launchResumePlane";
-import { House, Mail, NotebookPen, UserRound, type LucideIcon } from "lucide-react";
+import { BookOpen, House, Mail, NotebookPen, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -19,6 +19,7 @@ const DOCK_LINKS = navLinks.filter((link): link is DockLink => link.label !== "R
 const DOCK_ICONS: Record<DockLink["label"], LucideIcon> = {
   Home: House,
   About: UserRound,
+  Guestbook: BookOpen,
   Contact: Mail,
   Notes: NotebookPen,
 };

@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import HeroGarden from '@/components/hero-garden/HeroGarden';
 import './basketball-footer.css';
 import FooterNote from './FooterNote';
-import {geist,playfairDisplay} from '@/lib/heroFonts';
+import {geist} from '@/lib/heroFonts';
 const GardenBee=dynamic(()=>import("@/components/hero-bee/HeroBee"),{ssr:false});
 const TreeHouseScene=dynamic(()=>import('./TreeHouseScene'),{ssr:false});
 const BasketballGame=dynamic(()=>import('./BasketballGame'),{ssr:false});
@@ -23,7 +23,7 @@ export default function BasketballFooter(){
     observer.observe(element);
     return()=>observer.disconnect();
   },[]);
-  return <footer id="contact" className={`basketball-footer ${geist.variable} ${playfairDisplay.variable}`}>
+  return <footer id="contact" className={`basketball-footer ${geist.variable}`}>
     <div className="basketball-stage" ref={stage}>
       <FooterNote/>
       <TreeHouseScene/>

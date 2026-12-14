@@ -47,7 +47,7 @@
 }
 .guestbook-back:hover { color: var(--cream); }
 .guestbook-header h1 {
-  font: 400 clamp(30px, 2.8vw, 40px) / 1.1 var(--font-playfair), Georgia, serif;
+  font: 400 clamp(30px, 2.8vw, 40px) / 1.1 var(--font-geist-serif), Georgia, serif;
   letter-spacing: -0.03em;
   margin: 0 0 8px;
 }
@@ -457,7 +457,7 @@
 .guest-sign-header { text-align: center; transition: opacity .3s; }
 .guest-sign-header h2 {
   margin: 0;
-  font: 400 26px/1.15 var(--font-playfair), Georgia, serif;
+  font: 400 26px/1.15 var(--font-geist-serif), Georgia, serif;
   letter-spacing: -.02em;
   color: #f5f1e6;
 }

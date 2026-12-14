@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import localFont from "next/font/local";
-import { instrumentSans } from "@/lib/heroFonts";
+import { geistSerif, instrumentSans } from "@/lib/heroFonts";
 import { RESUME_DOWNLOAD_URL } from "@/components/resume/launchResumePlane";
 import { Pause, Play, ArrowUpRight } from "lucide-react";
 import ShootingStarsBackground from "@/components/ShootingStarsBackground";
@@ -11,13 +10,6 @@ import { assetUrl } from "@/lib/cdnAssets";
 import { vergeMaps } from "./garden";
 import { mount } from "./scene";
 import "./moon.css";
-
-const geistSerif = localFont({
-  src: "../../fonts/geist-serif.woff2",
-  weight: "400",
-  display: "swap",
-  adjustFontFallback: "Times New Roman",
-});
 
 export default function MoonlitHero() {
   const root = useRef<HTMLElement>(null);
@@ -119,6 +111,7 @@ export default function MoonlitHero() {
         <a href="/#top">Home</a>
         <a href="/#about">About</a>
         <a href={RESUME_DOWNLOAD_URL}>Resume</a>
+        <a href="/guestbook">Guestbook</a>
         <a href="/#contact">Contact</a>
       </nav>
       <section className={geistSerif.className}>

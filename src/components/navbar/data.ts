@@ -4,6 +4,7 @@ const allNavLinks = [
   { href: "/", label: "Home" },
   { href: "/#about", label: "About" },
   { href: "/tarun-dixit-resume.pdf", label: "Resume" },
+  { href: "/guestbook", label: "Guestbook" },
   { href: "/#contact", label: "Contact" },
   { href: "/notes", label: "Notes" },
 ] as const;

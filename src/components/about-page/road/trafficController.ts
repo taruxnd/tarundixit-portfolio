@@ -34,6 +34,7 @@ export type CarEvent =
   | { type: "jam-end" }
   /** Front car has come to a halt at the barrier. */
   | { type: "arrived"; id: string }
+  | { type: "barrier-clear" }
   /** Car has left the road (passed through, or turned back). */
   | { type: "done"; id: string; passed: boolean };
 
@@ -84,6 +85,8 @@ export class TrafficController {
   private honkTimes: number[] = [];
   /** Lane-relative x of the stop line; 0 = no barrier on this road. */
   private stopX = 0;
+  private pivotX = 0;
+  private passing = false;
   private ro: ResizeObserver;
   private onEvent: (event: CarEvent) => void;
   private reducedMotion: boolean;
@@ -246,14 +249,18 @@ export class TrafficController {
   }
 
   /** Lane-relative x of the stop line (0 disables the barrier). */
-  setStopLine(x: number) {
+  setStopLine(x: number, pivotX: number) {
+    this.pivotX = pivotX;
     this.stopX = x;
   }
 
   /** Barrier up: the car may drive on through. */
   release(id: string) {
     const car = this.cars.find((c) => c.id === id);
-    if (car) car.cleared = true;
+    if (car) {
+      car.cleared = true;
+      this.passing = true;
+    }
   }
 
   /** Turned back: the car flips and leaves the way it came (far lane). */
@@ -425,6 +432,12 @@ export class TrafficController {
 
       car.el.style.transform = `translate3d(${car.x}px,0,0)`;
       if (car.speedRef) car.speedRef.current = car.speed / lapSpeed;
+    }
+
+    // Keep the arm raised until the last released car's rear clears the pivot.
+    if (this.passing && !this.cars.some((c) => c.active && c.cleared && c.x < this.pivotX)) {
+      this.passing = false;
+      this.onEvent({ type: "barrier-clear" });
     }
   };
 

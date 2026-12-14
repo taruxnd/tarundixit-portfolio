@@ -15,7 +15,7 @@
 
 .notes-title {
   margin: 0 0 22px;
-  font: 400 clamp(34px, 4vw, 46px)/1.1 var(--font-playfair), Georgia, serif;
+  font: 400 clamp(34px, 4vw, 46px)/1.1 var(--font-geist-serif), Georgia, serif;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
@@ -35,7 +35,7 @@
 .notes-intro a:hover { text-decoration-color: var(--note-accent); }
 .notes-section-title {
   margin: 64px 0 18px;
-  font: 400 24px/1.2 var(--font-playfair), Georgia, serif;
+  font: 400 24px/1.2 var(--font-geist-serif), Georgia, serif;
   letter-spacing: -0.02em;
 }
 
@@ -99,7 +99,7 @@
 .note-body > * { margin: 0 0 22px; }
 .note-body h2 {
   margin: 48px 0 16px;
-  font: 400 26px/1.25 var(--font-playfair), Georgia, serif;
+  font: 400 26px/1.25 var(--font-geist-serif), Georgia, serif;
   letter-spacing: -0.02em;
   color: var(--note-ink);
 }

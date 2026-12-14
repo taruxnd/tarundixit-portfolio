@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { geistSerif } from "@/lib/heroFonts";
 import SiteShell from "@/components/SiteShell";
 import "./globals.css";
 
@@ -35,7 +36,7 @@ export default function RootLayout({
       suppressHydrationWarning
       data-scroll-behavior="smooth"
     >
-      <body className={`${inter.variable} font-sans antialiased`}>
+      <body className={`${inter.variable} ${geistSerif.variable} font-sans antialiased`}>
         <SiteShell>{children}</SiteShell>
       </body>
     </html>

@@ -1,5 +1,7 @@
 "use client";
 
+import { Check, X } from "lucide-react";
+import Image from "next/image";
 import dynamic from "next/dynamic";
 import { assetUrl } from "@/lib/cdnAssets";
 import { whenTimelineReady } from "@/lib/polaroidTimeline";
@@ -56,12 +58,12 @@ const MODEL_FILES: Record<string, string> = {
   "wagonr-b": "/models/suzuki-wagonr.glb",
 };
 
-const CARS: Record<string, { name: string; voice: HornVoice; honk: string }> = {
-  "kia-carens": { name: "Kia Carens", voice: "mpv", honk: "पों पों" },
-  "wagonr-a": { name: "WagonR", voice: "hatch", honk: "पों पों" },
-  "maruti-800": { name: "Maruti 800", voice: "hatch", honk: "पों पों" },
-  carry: { name: "Suzuki Carry", voice: "van", honk: "पोंऽऽ" },
-  "wagonr-b": { name: "WagonR", voice: "hatch", honk: "पों पों" },
+const CARS: Record<string, { voice: HornVoice; honk: string }> = {
+  "kia-carens": { voice: "mpv", honk: "पों पों" },
+  "wagonr-a": { voice: "hatch", honk: "पों पों" },
+  "maruti-800": { voice: "hatch", honk: "पों पों" },
+  carry: { voice: "van", honk: "पोंऽऽ" },
+  "wagonr-b": { voice: "hatch", honk: "पों पों" },
 };
 
 /** Cars come two at a time, in this order; the Carens leads the first wave. */
@@ -82,19 +84,19 @@ const VERDICT: Record<string, boolean> = {
  */
 const QUESTIONS: { q: string; pass: string; fail: string }[] = [
   {
-    q: "Designer, once the flow is locked, do you still get back on the canvas and push the pixels yourself?",
-    pass: "A designer with hands. Prompts don't have taste.",
-    fail: "Padding by prompt isn't design. U-turn.",
+    q: "Once AI drafts the flow, do you still polish the pixels yourself?",
+    pass: "Good eye. You’re clear to go!",
+    fail: "U-turn! Those pixels need you.",
   },
   {
-    q: "Designer, do you explore three directions before you fall for one?",
-    pass: "A designer who explores. Barrier up.",
-    fail: "One idea is a guess, not a design. U-turn.",
+    q: "Do you try a few ideas before picking a favourite?",
+    pass: "Chalo, you’re good to go!",
+    fail: "U-turn! Bring me a second idea.",
   },
   {
-    q: "Designer, does your most beautiful screen also work for the person using it?",
-    pass: "Taste and UX. A whole designer. Go.",
-    fail: "Pretty isn't finished, designer. U-turn.",
+    q: "Can people use that beautiful screen without your help?",
+    pass: "Looks good, works well. Go ahead!",
+    fail: "U-turn! Try it with a user first.",
   },
 ];
 
@@ -205,23 +207,17 @@ function StreetLamp({
 function Checkpost({ open }: { open: boolean }) {
   return (
     <div className={`about-road__post${open ? " is-open" : ""}`}>
-      <div className="about-road__booth">
-        <span className="about-road__booth-roof" />
-        <span className="about-road__booth-lamp" data-state={open ? "green" : "red"} />
-        <span className="about-road__booth-sign">Check post</span>
-        <span className="about-road__booth-window" />
-        <span className="about-road__booth-door" />
-      </div>
-      <div className="about-road__cop">
-        <span className="about-road__cop-cap" />
-        <span className="about-road__cop-head" />
-        <span className="about-road__cop-body" />
-        <span className="about-road__cop-belt" />
-        <span className="about-road__cop-legs" />
-        <span className="about-road__cop-boots" />
-        <span className="about-road__cop-gun" />
-        <span className="about-road__cop-arm" />
-      </div>
+      {["sign", "shelter"].map((part) => (
+        <Image
+          key={part}
+          className={`about-road__naka about-road__naka--${part}`}
+          src="/about/mumbai-naka.png"
+          width={2056}
+          height={765}
+          sizes="(max-width: 767px) 154px, 260px"
+          alt=""
+        />
+      ))}
       <div className="about-road__barrier">
         <span className="about-road__barrier-post" />
         <span className="about-road__barrier-arm" />
@@ -334,7 +330,6 @@ export default function AboutPageRoad() {
       if (pass) {
         setBarrierOpen(true);
         controllerRef.current?.release(current.carId);
-        later(() => setBarrierOpen(false), 3200);
       } else {
         playWhistle();
         controllerRef.current?.uturn(current.carId);
@@ -396,6 +391,9 @@ export default function AboutPageRoad() {
           );
           break;
         }
+        case "barrier-clear":
+          setBarrierOpen(false);
+          break;
         case "done": {
           const wave = waveRef.current;
           wave.pending.delete(event.id);
@@ -433,9 +431,10 @@ export default function AboutPageRoad() {
     // The stop line lives in the slab, which is 1% wider than the lane.
     const measureStopLine = () => {
       const line = stopLineRef.current;
-      if (!line) return;
-      const x = line.getBoundingClientRect().left - lane.getBoundingClientRect().left;
-      controller.setStopLine(x);
+      const pivot = roadRef.current?.querySelector(".about-road__barrier-post");
+      if (!line || !pivot) return;
+      const left = lane.getBoundingClientRect().left;
+      controller.setStopLine(line.getBoundingClientRect().left - left, pivot.getBoundingClientRect().right - left);
     };
     measureStopLine();
     // Cars that mounted before this controller existed get their first pair now.
@@ -554,7 +553,6 @@ export default function AboutPageRoad() {
     controllerRef.current?.honk(id);
   }, []);
 
-  const carName = post ? (CARS[post.carId]?.name ?? "Car") : "";
   const question = post ? QUESTIONS[post.q] : null;
 
   return (
@@ -609,12 +607,11 @@ export default function AboutPageRoad() {
             className={`about-road__gate about-road__gate--${post.phase}`}
             role="dialog"
             aria-live="polite"
-            aria-label={`Checkpost: ${carName}`}
+            aria-label="Design check"
           >
             {post.phase === "ask" ? (
               <>
                 <p className="about-road__gate-q">
-                  <span className="about-road__gate-kicker">Checkpost · {carName}</span>
                   {question?.q}
                 </p>
                 <div className="about-road__gate-actions">
@@ -624,7 +621,7 @@ export default function AboutPageRoad() {
                     onPointerDown={unlockRoadAudio}
                     onClick={() => decide(true)}
                   >
-                    Yes
+                    <Check size={16} aria-hidden /> Yes
                   </button>
                   <button
                     type="button"
@@ -632,7 +629,7 @@ export default function AboutPageRoad() {
                     onPointerDown={unlockRoadAudio}
                     onClick={() => decide(false)}
                   >
-                    No
+                    <X size={16} aria-hidden /> No
                   </button>
                 </div>
                 <span
@@ -642,19 +639,10 @@ export default function AboutPageRoad() {
                 >
                   <i />
                 </span>
-                <span className="about-road__gate-hint">
-                  Constable decides in {ANSWER_SECONDS}s
-                </span>
               </>
-            ) : post.phase === "pass" ? (
-              <p className="about-road__gate-q">
-                <span className="about-road__gate-kicker">{carName} · passed</span>
-                {question?.pass}
-              </p>
             ) : (
               <p className="about-road__gate-q">
-                <span className="about-road__gate-kicker">{carName} · turned back</span>
-                {question?.fail}
+                {post.phase === "pass" ? question?.pass : question?.fail}
               </p>
             )}
           </div>

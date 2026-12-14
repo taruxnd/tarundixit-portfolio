@@ -17,10 +17,19 @@ export const geist = localFont({
   display: "swap",
 });
 
+export const geistSerif = localFont({
+  src: "../fonts/geist-serif.woff2",
+  variable: "--font-geist-serif",
+  weight: "400",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+});
+
 export const playfairDisplay = localFont({
   src: "../fonts/playfair-display.woff2",
   weight: "400 900",
   variable: "--font-playfair",
+  preload: false,
   display: "swap",
   adjustFontFallback: "Times New Roman",
 });
@@ -37,7 +46,7 @@ export const stripFontClassName = [geist.variable, playfairDisplay.variable].joi
 );
 
 const editorial =
-  'var(--font-playfair), Georgia, "Times New Roman", serif';
+  'var(--font-geist-serif), Georgia, "Times New Roman", serif';
 
 const sans =
   "var(--font-hero-instrument-sans), var(--font-inter), ui-sans-serif, system-ui, sans-serif";
