@@ -1,6 +1,9 @@
+import { flightAt, flightDuration } from "./thrusters";
 import * as T from "three";
 import { createSeededRandom } from "@/components/hero-garden/plants";
-import { walker, stride, group, oval } from "./walker";
+import { group, oval } from "./walker";
+import { loadArmor, stride, suitHeight } from "./armor";
+type Armor = Awaited<ReturnType<typeof loadArmor>>;
 import { skyDetails } from "./skyDetails";
 import { loadVergeTextures, road } from "./garden";
 
@@ -127,10 +130,11 @@ function build(
   const details = skyDetails(scene, width);
   const path = group(scene, 0, -0.06);
   const trail = road(path, width, textures);
-  const tarun = walker(path);
+  const character = group(path);
+  let armor: Armor | undefined;
   const beeScale = Math.min(0.97, width * 0.135);
-  const scale = beeScale * 0.64;
-  tarun.root.scale.setScalar(scale);
+  const scale = beeScale * 0.79;
+  character.scale.setScalar(scale);
   const shade = new T.Mesh(
     new T.PlaneGeometry(1.92 * scale, 0.21 * scale),
     new T.ShaderMaterial({
@@ -194,7 +198,8 @@ function build(
   });
   const target = width * (width < 7 ? 0.245 : 0.285);
   const cycles = Math.round((target * 2) / (scale * stride));
-  const span = (cycles * scale * stride * Math.cos(0.13)) / 2;
+  const facing = 1.12;
+  const span = (cycles * scale * stride * Math.sin(facing)) / 2;
   const ramp = 0.62;
   const duration = cycles / 0.765 + ramp;
   const walkerAnchor = new T.Vector3();
@@ -205,6 +210,7 @@ function build(
     highlight: boolean,
     walkTime: number,
     hello: number,
+    ageInFlight: number,
   ) {
     details.update(t, lantern, age, highlight);
     globe.rotation.y = (t * Math.PI * 2) / 180; // One rotation every three minutes.
@@ -230,18 +236,34 @@ function build(
     const x = (back ? -1 : 1) * ((d / (duration - ramp)) * 2 - 1) * span;
     trail.update(t);
     const z = trail.depth(x);
-    tarun.root.position.set(x, 0.024, z);
-    tarun.root.rotation.y = -0.13 - (back ? 1 - turn : turn) * (Math.PI - 0.26);
+    const wide = T.MathUtils.smoothstep(width, 7, 14);
+    const flight = flightAt(ageInFlight, 1.19 + 1.23 * wide);
+    const side = x < 0 ? -1 : 1;
+    const drift = flight.drift * (side * width * (0.394 - 0.056 * wide) - x);
+    character.position.set(x + drift, 0.024 + flight.lift, z);
     const weight =
       T.MathUtils.smoothstep(local, 0, ramp) *
       T.MathUtils.smoothstep(duration - local, 0, ramp);
-    tarun.root.rotation.y = T.MathUtils.lerp(
-      tarun.root.rotation.y,
-      -Math.PI / 2,
-      hello,
+    const face = Math.max(hello, flight.active);
+    character.rotation.y =
+      (back ? -1 : 1) * (1 - 2 * turn) * facing * (1 - face) -
+      side * 0.29 * flight.air;
+    character.rotation.z =
+      -side * 0.12 * flight.air * Math.sin(flight.drift * Math.PI);
+    armor?.pose(
+      t,
+      d * 0.765 + 0.29,
+      weight * (1 - face),
+      turn * (1 - flight.active),
+      back,
+      face,
+      flight,
     );
-    tarun.pose(t, d * 0.765 + 0.29, weight * (1 - hello), turn, back, hello);
-    walkerAnchor.set(x, scale * 3.7, z).project(camera);
+    walkerAnchor
+      .set(x + drift, scale * (suitHeight + 0.21) + flight.lift, z)
+      .project(camera);
+    shade.visible = !!armor;
+    shade.scale.setScalar(1 - 0.95 * flight.air);
     shade.position.set(x, 0.115, z + 0.684);
     bee.position.set(
       width * (0.178 * Math.cos(t * 0.57) + 0.084),
@@ -273,7 +295,12 @@ function build(
     walkerAnchor,
     scale,
     draw,
+    attach(suit: Armor) {
+      armor = suit;
+      character.add(suit.model);
+    },
     dispose() {
+      armor?.model.removeFromParent();
       map.dispose();
       scene.traverse((o) => {
         if (o instanceof T.Mesh) {
@@ -301,37 +328,96 @@ export function mount(
   // Avoid synchronous GPU log reads in production after parallel compilation.
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   let disposed = false;
+  let suit: Armor | undefined;
+  visitor.hidden = true;
+  // The rig is loaded once per mount and reattached across scene resizes.
+  loadArmor()
+    .then((loaded) => {
+      if (disposed) {
+        loaded.dispose();
+        return;
+      }
+      suit = loaded;
+      world?.attach(suit);
+      visitor.hidden = false;
+      start();
+    })
+    .catch((error) => console.error("Could not load Iron Man", error));
   let preparing = true;
   let world: ReturnType<typeof build> | undefined,
     frame = 0,
     previous = 0,
     time = 0;
+  // Use scene time so offscreen and paused heroes keep their place in the loop.
+  const releaseInterval = 13; // 11 seconds of flight, then a two-second rest.
   let released = -Infinity;
+  let nextRelease = 1.5;
   function trigger() {
     if (canvas.dataset.variant !== "lantern") return;
     // A static halo gives the same interaction a reduced-motion state.
     const paused = canvas.dataset.paused === "true";
     if (paused) released = time - released < 11 ? -Infinity : time - 5.45;
     else if (time - released > 1.2) released = time;
+    nextRelease = released === -Infinity ? time + 1.5 : released + releaseInterval;
     start();
   }
   button.addEventListener("click", trigger);
+  let lastTap = -Infinity,
+    launched = -Infinity;
+  function tap(event: MouseEvent) {
+    if (
+      !suit ||
+      time - launched < flightDuration ||
+      canvas.dataset.paused === "true"
+    )
+      return;
+    if (event.detail === 0 || event.timeStamp - lastTap < 400) {
+      lastTap = -Infinity;
+      launched = time;
+      visitor.dataset.flying = "true";
+      visitor.blur();
+      start();
+    } else {
+      lastTap = event.timeStamp;
+      visitor.focus({ preventScroll: true });
+    }
+  }
+  function resumeHover() {
+    if (time - launched >= flightDuration) delete visitor.dataset.landing;
+  }
+  visitor.addEventListener("pointerleave", resumeHover);
+  visitor.addEventListener("click", tap);
   let walkTime = 0,
     hello = 0;
   function render(now: number) {
     const stop = canvas.dataset.paused === "true";
     const dt = !stop && previous ? Math.min(0.08, (now - previous) / 1000) : 0;
     time += dt;
-    const talking = visitor.matches(":hover, :focus");
+    const flying = time - launched < flightDuration;
+    if (!flying && visitor.dataset.flying) {
+      delete visitor.dataset.flying;
+      // Don't trap the suit under a stationary pointer when it lands.
+      if (visitor.matches(":hover")) visitor.dataset.landing = "true";
+    }
+    const talking =
+      !flying &&
+      (!visitor.dataset.landing || visitor.matches(":focus")) &&
+      visitor.matches(":hover, :focus");
     hello = stop
       ? Number(talking)
       : T.MathUtils.clamp(hello + (talking ? 1 : -1) * dt * 3, 0, 1);
     const ease = T.MathUtils.smoothstep(hello, 0, 1);
-    walkTime += dt * (1 - ease);
+    if (!flying) walkTime += dt * (1 - ease);
     previous = now;
     if (world) {
       const lantern = canvas.dataset.variant === "lantern";
-      if (!lantern) released = -Infinity;
+      if (!lantern) {
+        released = -Infinity;
+        nextRelease = time + 1.5;
+      } else if (!stop && time >= nextRelease) {
+        released = nextRelease;
+        nextRelease += releaseInterval;
+      }
       world.draw(
         time,
         lantern,
@@ -339,13 +425,14 @@ export function mount(
         button.matches(":hover, :focus-visible"),
         walkTime,
         ease,
+        flying ? time - launched : 0,
       );
       renderer.render(world.scene, world.camera);
       const x = ((world.walkerAnchor.x + 1) * viewWidth) / 2;
       const y = ((1 - world.walkerAnchor.y) * viewHeight) / 2;
       visitor.style.transform = `translate3d(${x}px,${y}px,0) translateX(-50%)`;
-      if (viewWidth <= 540)
-        visitor.style.setProperty("--walker-x-px", x + "px");
+      // Keep the trail anchored to the helmet even at the right screen edge.
+      visitor.style.setProperty("--room", (viewWidth-x-16) + "px");
     }
     if (!stop) frame = requestAnimationFrame(render);
   }
@@ -377,7 +464,9 @@ export function mount(
     );
     world?.dispose();
     world = build(w, h, sky, textures);
-    visitor.style.height = h * 0.37 * world.scale + "px";
+    if (suit) world.attach(suit);
+    visitor.style.height =
+      ((h * (suitHeight + 0.21)) / 10) * world.scale + "px";
     button.style.left = world.hit.x * 100 + "%";
     button.style.top = world.hit.y * 100 + "%";
     button.style.width = Math.max(46, h * 0.116 * world.hit.size) + "px";
@@ -421,6 +510,8 @@ export function mount(
   document.addEventListener("visibilitychange", start);
   return () => {
     disposed = true;
+    visitor.removeEventListener("pointerleave", resumeHover);
+    visitor.removeEventListener("click", tap);
     button.removeEventListener("click", trigger);
     window.clearTimeout(resizeTimer);
     observer.disconnect();
@@ -428,6 +519,7 @@ export function mount(
     document.removeEventListener("visibilitychange", start);
     cancelAnimationFrame(frame);
     world?.dispose();
+    suit?.dispose();
     for (const texture of textures) texture.dispose();
     renderer.dispose();
   };

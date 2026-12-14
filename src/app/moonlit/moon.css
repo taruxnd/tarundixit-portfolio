@@ -252,71 +252,75 @@
   will-change: transform;
   aspect-ratio: 0.55;
   min-width: 48px;
-  cursor: help;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
   border-radius: 40%;
   z-index: 1;
 }
 .moonlit .say-hi:focus-visible {
   outline: 2px solid #ffd696;
 }
+/* The first thought dot starts just above the helmet's right temple. */
 .say-hi .thought {
+  --size: min(39vw, clamp(158px, 23svh, 278px));
   position: absolute;
-  bottom: calc(100% + 13px);
-  left: 50%;
-  width: max-content;
-  padding: 10px 13px;
-  border-radius: 40px;
-  color: #422913;
-  background: #fff6df;
-  font-size: clamp(14px, 1.85svh, 20px);
-  font-weight: 600;
+  bottom: calc(100% - 10px);
+  left: calc(50% + 9px);
+  width: clamp(130px, var(--room, 100vw), var(--size));
+  aspect-ratio: 3 / 2;
   pointer-events: none;
-  filter: drop-shadow(0 5px 12px #28130455);
-  opacity: 0;
-  transform: translate(-50%, 7px) scale(0.93);
 }
-.thought::before,
-.thought::after {
-  content: "";
+.thought svg,
+.thought-cloud {
   position: absolute;
-  background: inherit;
-  border-radius: 50%;
-  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.thought::before {
-  width: 3.2em;
-  height: 3.2em;
-  left: 35%;
-  top: -0.9em;
-  box-shadow:
-    -2em 0.4em 0 -0.3em #fff6df,
-    2em 0.38em 0 -0.23em #fff6df;
+.thought-cloud {
+  background: url("/flight-thought.svg") center / contain no-repeat;
+  transform-origin: 16% 78%;
+  translate: min(0px, calc(var(--room, 100vw) - 100%)) 0;
+  --delay: 270ms;
 }
-.thought::after {
-  width: 13px;
-  height: 13px;
-  bottom: -10px;
-  left: 41%;
-  box-shadow: 10px 12px 0 -3px #fff6df;
+.thought ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
 }
-.say-hi:is(:hover, :focus) .thought {
+.thought ellipse:nth-child(2) {
+  --delay: 90ms;
+}
+.thought ellipse:nth-child(3) {
+  --delay: 180ms;
+}
+.thought ellipse,
+.thought-cloud {
+  opacity: 0;
+  transform: scale(0);
+}
+.say-hi:is(:focus, :hover:not([data-landing]))
+  .thought
+  :is(ellipse, .thought-cloud) {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: scale(1);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .say-hi .thought {
+  .thought ellipse,
+  .thought-cloud {
     transition:
-      opacity 0.16s,
-      transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+      opacity 100ms ease-out,
+      transform 120ms ease-in;
+  }
+  .say-hi:is(:focus, :hover:not([data-landing]))
+    .thought
+    :is(ellipse, .thought-cloud) {
+    transition:
+      opacity 85ms ease-out var(--delay, 0ms),
+      transform 290ms cubic-bezier(0.24, 1.56, 0.4, 1) var(--delay, 0ms);
   }
 }
-@media (max-width: 540px) {
-  .say-hi .thought {
-    left: clamp(
-      calc(84px - var(--walker-x-px)),
-      50%,
-      calc(100vw - var(--walker-x-px) - 84px)
-    );
-    padding: 10px;
-  }
+.moonlit .say-hi[data-flying] {
+  visibility: hidden;
+  pointer-events: none;
 }

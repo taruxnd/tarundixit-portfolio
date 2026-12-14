@@ -104,10 +104,16 @@ export default function MoonlitHero() {
       <button
         ref={visitor}
         className="say-hi"
-        aria-label="Tarun’s hint: Tap on the lantern"
-        onClick={(event) => event.currentTarget.focus({ preventScroll: true })}
+        aria-label="Iron Man. Double tap me to fly! Or press Enter."
       >
-        <span className="thought">Tap on the lantern</span>
+        <span className="thought" aria-hidden="true">
+          <svg viewBox="0 0 1536 1024" fill="white" stroke="black" strokeWidth="10">
+            <ellipse cx="96" cy="952" rx="21" ry="20" />
+            <ellipse cx="152" cy="891" rx="34" ry="33" />
+            <ellipse cx="225" cy="812" rx="48" ry="46" />
+          </svg>
+          <span className="thought-cloud" />
+        </span>
       </button>
       <nav aria-label="Main navigation">
         <a href="/#top">Home</a>
