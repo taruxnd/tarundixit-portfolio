@@ -7,10 +7,21 @@ export const suitHeight = 3.28;
 export const stride = suitHeight * 0.67;
 export async function loadArmor() {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const { scene } = await loader.loadAsync("/models/iron-man.glb");
-  return rigArmor(scene);
+  const accessory = (name: string) =>
+    loader
+      .loadAsync(`/models/${name}.glb`)
+      .then(({ scene }) => scene)
+      .catch((error) => {
+        console.warn("Accessory unavailable", name, error);
+      });
+  const [{ scene }, hat, can] = await Promise.all([
+    loader.loadAsync("/models/iron-man.glb"),
+    accessory("christmas_hat"),
+    accessory("dirty_watering_can"),
+  ]);
+  return rigArmor(scene, hat || undefined, can || undefined);
 }
-export function rigArmor(model: T.Group) {
+export function rigArmor(model: T.Group, hat?: T.Group, can?: T.Group) {
   const joint = (name: string) => model.getObjectByName(name)!;
   const hips = joint("Hips"),
     chest = joint("Chest"),
@@ -30,6 +41,48 @@ export function rigArmor(model: T.Group) {
       node.material.color.multiplyScalar(1.38);
     }
   });
+  // The source hat is pitched forward in its own armature space.
+  const tip = hat?.getObjectByName("Hat2_02");
+  const rest = tip?.quaternion.clone();
+  const bounce = new T.Quaternion();
+  const axis = new T.Vector3(1, 0, 0);
+  if (hat) {
+    const brim = new T.Group();
+    helmet.add(brim);
+    brim.position.set(0, 0.081, 0.012);
+    brim.rotation.set(0.44, 0.64, -0.04, "YXZ");
+    brim.scale.setScalar(0.53);
+    hat.position.set(0, -1.076, 0.017);
+    brim.add(hat);
+    hat.traverse((node) => {
+      if (node instanceof T.SkinnedMesh) {
+        node.frustumCulled = false;
+        node.material.color.setScalar(1.4);
+      }
+    });
+  }
+  const nozzle = can && new T.Object3D();
+  if (can && nozzle) {
+    nozzle.position.set(3.04, 1.79, 0);
+    can.add(nozzle);
+  }
+  const grip = new T.Group();
+  const tilt = new T.Euler();
+  const level = new T.Quaternion();
+  if (can) {
+    limbs[0].elbow.add(grip);
+    grip.position.set(-0.052, -0.197, 0.05);
+    can.scale.setScalar(0.049);
+    can.position.y = -3.53 * can.scale.y;
+    can.rotation.y = -1.81;
+    can.traverse((node) => {
+      if (node instanceof T.Mesh) {
+        node.material.metalness = 0.35;
+        node.material.color.setScalar(1.65);
+      }
+    });
+    grip.add(can);
+  }
   const engines = thrusters(limbs.map((l) => l.boot));
   model.scale.setScalar(suitHeight);
   const smooth = T.MathUtils.smootherstep;
@@ -41,6 +94,8 @@ export function rigArmor(model: T.Group) {
     back: boolean,
     hello: number,
     flight: ReturnType<typeof flightAt>,
+    reach: number,
+    pour: number,
   ) {
     const { air, crouch, power } = flight;
     engines.update(time, power);
@@ -51,7 +106,8 @@ export function rigArmor(model: T.Group) {
       0.534 -
       0.025 * weight * (0.5 + 0.5 * Math.cos(2 * phase - 0.5)) -
       0.012 * pivot -
-      0.084 * crouch;
+      0.084 * crouch -
+      0.032 * reach;
     hips.position.x = -0.022 * Math.sin(phase - 0.2) * weight;
     chest.rotation.y = 0.114 * Math.cos(phase - 0.16) * weight;
     chest.rotation.x = 0.04 * weight + 0.009 * Math.sin(time * 2.6);
@@ -62,6 +118,12 @@ export function rigArmor(model: T.Group) {
       -chest.rotation.x + 0.025 * Math.cos(phase * 2) * weight + 0.038 * hello;
     chest.rotation.x += 0.32 * crouch + 0.06 * air;
     helmet.rotation.x -= 0.33 * air + 0.21 * crouch;
+    // Look down first, then shift weight over bent knees and reach out.
+    chest.rotation.x += 0.28 * reach;
+    const sweep = pour * Math.sin(time * 2.3);
+    chest.rotation.y += 0.32 * reach + 0.065 * sweep;
+    helmet.rotation.x += 0.36 * Math.sin((reach * Math.PI) / 2);
+    helmet.rotation.y += 0.04 * reach - 0.09 * sweep;
     limbs.forEach(({ thigh, shin, boot, arm, elbow }, i) => {
       const side = i === 0 ? -1 : 1;
       const u = (cycle + i * 0.5) % 1;
@@ -130,15 +192,44 @@ export function rigArmor(model: T.Group) {
       arm.rotation.z += side * (0.36 * air + 0.17 * crouch);
       arm.rotation.x += 0.14 * air + 0.45 * crouch;
       elbow.rotation.x -= 0.43 * crouch;
+      arm.rotation.x += (i === 0 ? -1.05 : 0.46) * reach;
+      elbow.rotation.x -= (i === 0 ? 0.23 : 0.12) * reach;
+      arm.rotation.z += side * (0.18 * reach + 0.12 * sweep);
     });
+    if (tip && rest) {
+      const flutter = 0.12 * weight * Math.sin(phase * 2 - 0.7) + 0.3 * air;
+      tip.quaternion
+        .copy(rest)
+        .multiply(bounce.setFromAxisAngle(axis, flutter));
+    }
+    if (can) {
+      const { arm, elbow } = limbs[0];
+      arm.rotation.x -= 0.19 + 0.15 * weight * Math.cos(phase - 0.28);
+      // Counter the joint rotations so the can hangs from the handle.
+      grip.quaternion
+        .copy(chest.quaternion)
+        .multiply(arm.quaternion)
+        .multiply(elbow.quaternion)
+        .invert();
+      tilt.set(
+        0.085 * weight * Math.sin(phase) +
+          0.2 * air +
+          1.02 * pour +
+          0.04 * sweep,
+        0.22 * pour + 0.17 * sweep,
+        -0.04 + 0.18 * pour,
+        "YXZ",
+      );
+      grip.quaternion.multiply(level.setFromEuler(tilt));
+    }
   }
   function dispose() {
     engines.dispose();
     model.removeFromParent();
     const resources = new Set<T.Texture>();
     model.traverse((node) => {
-      if (node instanceof T.SkinnedMesh) {
-        node.skeleton.dispose();
+      if (node instanceof T.Mesh) {
+        if (node instanceof T.SkinnedMesh) node.skeleton.dispose();
         node.geometry.dispose();
         for (const value of Object.values(node.material))
           if (value instanceof T.Texture) resources.add(value);
@@ -154,5 +245,5 @@ export function rigArmor(model: T.Group) {
         tex.image.close();
     }
   }
-  return { model, pose, dispose };
+  return { model, nozzle, pose, dispose };
 }

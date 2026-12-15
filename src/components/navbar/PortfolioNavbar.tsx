@@ -1,7 +1,7 @@
 "use client";
 
 import { launchResumePlane } from "@/components/resume/launchResumePlane";
-import { BookOpen, House, Mail, NotebookPen, UserRound, type LucideIcon } from "lucide-react";
+import { BookOpen, BriefcaseBusiness, Mail, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -10,19 +10,12 @@ import LiquidGlass from "./LiquidGlass";
 import { useNavbarScroll } from "./useNavbarScroll";
 import "./navbar.css";
 
-type NavLink = (typeof navLinks)[number];
-type DockLink = Exclude<NavLink, { label: "Resume" }>;
-
-/** The hero already has a Resume button, so the dock skips it. */
-const DOCK_LINKS = navLinks.filter((link): link is DockLink => link.label !== "Resume");
-
-const DOCK_ICONS: Record<DockLink["label"], LucideIcon> = {
-  Home: House,
-  About: UserRound,
-  Guestbook: BookOpen,
-  Contact: Mail,
-  Notes: NotebookPen,
-};
+const DOCK_LINKS = [
+  { href: "/#work", label: "Work", icon: BriefcaseBusiness },
+  { href: "/#about", label: "About", icon: UserRound },
+  { href: "/guestbook", label: "Guestbook", icon: BookOpen },
+  { href: "/#contact", label: "Contact", icon: Mail },
+] as const;
 
 /** Home-page sections the dock can point at, in page order. */
 const HOME_SECTIONS = ["about", "contact"] as const;
@@ -70,7 +63,7 @@ function useHomeSection(pathname: string) {
 }
 
 function isCurrent(href: string, pathname: string, section: string) {
-  if (href === "/") return pathname === "/" && section === "";
+  if (href === "/#work") return (pathname === "/" && !section) || pathname === "/moonlit";
   if (href.startsWith("/#")) return pathname === "/" && href.slice(2) === section;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -97,58 +90,54 @@ function FlipLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-export default function PortfolioNavbar() {
+export default function PortfolioNavbar({ dockOnly = false }: { dockOnly?: boolean }) {
   const scrolled = useNavbarScroll();
   const pathname = usePathname();
   const section = useHomeSection(pathname);
+  const active = DOCK_LINKS.findIndex(({ href }) => isCurrent(href, pathname, section));
 
   return (
     <>
-      <header className="portfolio-navbar" data-scrolled={scrolled ? "true" : undefined}>
-        <nav aria-label="Main navigation" className="portfolio-navbar__shell">
-          <div className="portfolio-navbar__glow" aria-hidden>
-            <div className="portfolio-navbar__glow-beam" />
-            <div className="portfolio-navbar__glow-floor" />
-          </div>
-
-          <LiquidGlass className="portfolio-navbar__pill">
-            <div className="portfolio-navbar__row">
-              <div className="portfolio-navbar__links">
-                {navLinks.map((link) => (
-                  <FlipLink key={link.href} href={link.href} label={link.label} />
-                ))}
-              </div>
+      {!dockOnly && (
+        <header className="portfolio-navbar" data-scrolled={scrolled ? "true" : undefined}>
+          <nav aria-label="Main navigation" className="portfolio-navbar__shell">
+            <div className="portfolio-navbar__glow" aria-hidden>
+              <div className="portfolio-navbar__glow-beam" />
+              <div className="portfolio-navbar__glow-floor" />
             </div>
-          </LiquidGlass>
-        </nav>
-      </header>
 
-      {/* Mobile: always-open icon dock; only the current page shows its name */}
-      <nav
-        aria-label="Main navigation"
-        className="portfolio-dock"
-        data-scrolled={scrolled ? "true" : undefined}
-      >
-        <LiquidGlass className="portfolio-navbar__pill">
-          <div className="portfolio-dock__row">
-            {DOCK_LINKS.map((link) => {
-              const Icon = DOCK_ICONS[link.label];
-              const current = isCurrent(link.href, pathname, section);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="portfolio-dock__item"
-                  aria-current={current ? "page" : undefined}
-                  aria-label={current ? undefined : link.label}
-                >
-                  <Icon size={19} strokeWidth={1.7} aria-hidden />
-                  {current && <span className="portfolio-dock__label">{link.label}</span>}
-                </Link>
-              );
-            })}
-          </div>
-        </LiquidGlass>
+            <LiquidGlass className="portfolio-navbar__pill">
+              <div className="portfolio-navbar__row">
+                <div className="portfolio-navbar__links">
+                  {navLinks.map((link) => (
+                    <FlipLink key={link.href} href={link.href} label={link.label} />
+                  ))}
+                </div>
+              </div>
+            </LiquidGlass>
+          </nav>
+        </header>
+      )}
+
+      <nav aria-label="Main navigation" className="portfolio-dock">
+        <div className="portfolio-dock__row">
+          <span
+            aria-hidden
+            className="portfolio-dock__indicator"
+            style={{ transform: `translateX(${active * 100}%)`, opacity: active < 0 ? 0 : 1 }}
+          />
+          {DOCK_LINKS.map(({ href, label, icon: Icon }, index) => (
+            <Link
+              key={href}
+              href={href}
+              className="portfolio-dock__item"
+              aria-current={index === active ? (href.includes("#") ? "location" : "page") : undefined}
+            >
+              <Icon size={19} strokeWidth={1.7} aria-hidden />
+              <span>{label}</span>
+            </Link>
+          ))}
+        </div>
       </nav>
     </>
   );

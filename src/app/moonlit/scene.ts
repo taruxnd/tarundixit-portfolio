@@ -1,3 +1,4 @@
+import { watering } from "./watering";
 import { flightAt, flightDuration } from "./thrusters";
 import * as T from "three";
 import { createSeededRandom } from "@/components/hero-garden/plants";
@@ -202,6 +203,7 @@ function build(
   const span = (cycles * scale * stride * Math.sin(facing)) / 2;
   const ramp = 0.62;
   const duration = cycles / 0.765 + ramp;
+  const shower = watering(path, scale * suitHeight);
   const walkerAnchor = new T.Vector3();
   function draw(
     t: number,
@@ -214,11 +216,14 @@ function build(
   ) {
     details.update(t, lantern, age, highlight);
     globe.rotation.y = (t * Math.PI * 2) / 180; // One rotation every three minutes.
+    const pause = armor?.nozzle ? 4.4 : 0;
     const u =
       (walkTime + (Math.floor(cycles * 0.14) + 0.73) / 0.765 + ramp / 2) %
-      (2 * duration + 3.2);
-    const back = u >= duration + 1.6;
-    const local = back ? u - duration - 1.6 : u;
+      (2 * duration + 3.2 + pause);
+    // Hold the final planted stride before starting the turn.
+    const stopAge = u - duration;
+    const back = stopAge >= pause + 1.6;
+    const local = u - T.MathUtils.clamp(stopAge, 0, pause) - (back ? duration + 1.6 : 0);
     // Integrate smoothstep velocity so starts and stops have no acceleration jump.
     const elapsed = Math.min(local, duration);
     const rampDistance = (s: number) => ramp * (s ** 3 - 0.5 * s ** 4);
@@ -250,6 +255,10 @@ function build(
       side * 0.29 * flight.air;
     character.rotation.z =
       -side * 0.12 * flight.air * Math.sin(flight.drift * Math.PI);
+    const ease = T.MathUtils.smootherstep;
+    const attention = pause && !back ? 1 - face : 0;
+    const reach = attention * ease(stopAge, -0.32, 1.04) * (1 - ease(stopAge, 3.22, 4.38));
+    const pour = attention * ease(stopAge, 0.63, 1.62) * (1 - ease(stopAge, 2.94, 3.79));
     armor?.pose(
       t,
       d * 0.765 + 0.29,
@@ -258,7 +267,10 @@ function build(
       back,
       face,
       flight,
+      reach,
+      pour,
     );
+    shower(t, armor?.nozzle, ease(pour, 0.68, 0.97));
     walkerAnchor
       .set(x + drift, scale * (suitHeight + 0.21) + flight.lift, z)
       .project(camera);

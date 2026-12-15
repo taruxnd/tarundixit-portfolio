@@ -25,18 +25,18 @@ function PortfolioChrome({ home }: { home: boolean }) {
     return () => observer.disconnect();
   }, [home]);
 
-  if (home && !pastHero) return null;
+  const inHero = home && !pastHero;
   return (
     <>
-      <CustomCursor />
-      <Navbar />
+      {!inHero && <CustomCursor />}
+      <Navbar dockOnly={inHero} />
     </>
   );
 }
 
 export default function SiteShell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  if (path === "/moonlit") return <ThemeController>{children}</ThemeController>;
+  if (path === "/moonlit") return <ThemeController><Navbar dockOnly />{children}</ThemeController>;
 
   return (
     <ThemeController>

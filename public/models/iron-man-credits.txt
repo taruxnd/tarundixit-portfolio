@@ -3,3 +3,13 @@ https://sketchfab.com/3d-models/iron-man-1a21e1b8f2844956a30d28838d5f816a
 https://sketchfab.com/saini.hitesh16061980
 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Adaptation for this portfolio includes a walking rig, animation, merged meshes and optimized textures.
+
+Christmas Hat by Khodrin (https://sketchfab.com/Khodrin)
+https://sketchfab.com/3d-models/christmas-hat-9df9e5041a48418ca9691045b4e59730
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Optimized textures for web rendering and fitted to the portfolio character.
+
+Dirty Watering Can by Ellis:) (https://sketchfab.com/Ellis._.)
+https://sketchfab.com/3d-models/dirty-watering-can-ad14d5ad8ba745ed9ecdad8ba9ad2c83
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Optimized textures for web rendering and fitted to the portfolio character.

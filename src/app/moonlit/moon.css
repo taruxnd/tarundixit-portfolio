@@ -334,3 +334,20 @@
   visibility: hidden;
   pointer-events: none;
 }
+
+/* Match the shared dock breakpoint, including touch tablets. */
+@media (max-width: 767px), (max-width: 1023px) and (hover: none) and (pointer: coarse) {
+  .moonlit nav {
+    display: none;
+  }
+  .moonlit .scene-controls {
+    bottom: calc(72px + max(1rem, env(safe-area-inset-bottom) + 0.5rem));
+    right: max(12px, 3vw);
+  }
+}
+
+@media (max-width: 767px) {
+  #top:has(> .moonlit) {
+    overflow-x: clip;
+  }
+}
