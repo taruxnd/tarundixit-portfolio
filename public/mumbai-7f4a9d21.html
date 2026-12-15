@@ -258,6 +258,27 @@
         margin: 8px 0 20px;
         flex-wrap: wrap;
       }
+      .role {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55em;
+      }
+      .role img {
+        width: 5.5em;
+        height: auto;
+      }
+      .role .cream,
+      .dark .role .ink {
+        display: none;
+      }
+      .dark .role .cream {
+        display: block;
+      }
+      @media (max-width: 365px) {
+        .intro .meta {
+          gap: 4px;
+        }
+      }
       .meta b {
         width: 6px;
         height: 6px;
@@ -495,21 +516,21 @@
           aria-label="A dot illustration of Mumbai’s Sea Link with a ferry and two sailboats at sunset"
         ></canvas>
         <svg id="paper-star" aria-hidden="true" viewBox="0 0 100 157">
-          <path stroke="#843846" stroke-width="1.6" d="M50 0V51"/>
-          <circle cx="50" cy="41" r="4" fill="#ffed98"/>
+          <path stroke="#843846" stroke-width="1.6" d="M50 0V51" />
+          <circle cx="50" cy="41" r="4" fill="#ffed98" />
           <g id="star-fold">
-            <path d="M50 97L39.4 82.44 50 48Z" fill="#ffed90"/>
-            <path d="M50 97L60.6 82.44 50 48Z" fill="#ee423c"/>
-            <path d="M50 97L50 48" stroke="white"/>
-            <path fill="#fffbd4" d="M54 72l2 6-2 4-2-4z"/>
-            <circle cx="54" cy="86" r="1.5" fill="white"/>
-            <circle cx="46" cy="81" r="2" fill="#ff945e"/>
+            <path d="M50 97L39.4 82.44 50 48Z" fill="#ffed90" />
+            <path d="M50 97L60.6 82.44 50 48Z" fill="#ee423c" />
+            <path d="M50 97L50 48" stroke="white" />
+            <path fill="#fffbd4" d="M54 72l2 6-2 4-2-4z" />
+            <circle cx="54" cy="86" r="1.5" fill="white" />
+            <circle cx="46" cy="81" r="2" fill="#ff945e" />
           </g>
-          <use href="#star-fold" transform="rotate(72 50 97)"/>
-          <use href="#star-fold" transform="rotate(144 50 97)"/>
-          <use href="#star-fold" transform="rotate(216 50 97)"/>
-          <use href="#star-fold" transform="rotate(288 50 97)"/>
-          <circle cx="50" cy="97" r="5" fill="#fffbd5"/>
+          <use href="#star-fold" transform="rotate(72 50 97)" />
+          <use href="#star-fold" transform="rotate(144 50 97)" />
+          <use href="#star-fold" transform="rotate(216 50 97)" />
+          <use href="#star-fold" transform="rotate(288 50 97)" />
+          <circle cx="50" cy="97" r="5" fill="#fffbd5" />
         </svg>
         <figcaption>
           <button id="place" aria-label="Next Mumbai scene, currently Sea Link">
@@ -539,7 +560,14 @@
           </h1>
           <time aria-label="Mumbai time"></time>
         </div>
-        <div class="meta">product designer at HowNow <b></b> mumbai, india</div>
+        <div class="meta">
+          <span class="role"
+            >product designer at
+            <img class="ink" src="/hownow-wordmark-ink.png" alt="HowNow" />
+            <img class="cream" src="/hownow-wordmark-cream.png" alt="HowNow"
+          /></span>
+          <b></b> mumbai, india
+        </div>
         <p>designer who builds what she designs.</p>
         <div class="actions">
           <a class="pill primary" href="#work">see my work ↓</a
@@ -761,16 +789,9 @@
       function city(canvas) {
         const c = canvas.getContext("2d"),
           night = canvas.hasAttribute("data-night");
-        let W,
-          H,
-          N,
-          M,
-          Y,
-          step,
-          scene,
-          hover = false,
-          mx = -50,
-          my = -50;
+        let W, H, N, M, Y, step, scene, sky, previous;
+        const dots = [],
+          pulses = new Map();
         const { sin, cos, abs, max, min, exp, hypot } = Math;
         const noise = (n) => {
           const v = sin(n * 124.385) * 73951;
@@ -779,7 +800,113 @@
         const ink = night ? "#141334" : "#512143",
           gold = "#ffdf85",
           white = "#fffddc";
+        // Nearby dots share a delayed impulse. Each cell settles independently.
+        function disturb(e) {
+          if (paused || !e.isPrimary) return;
+          const rect = canvas.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / step - 0.5,
+            y = (e.clientY - rect.top) / step - 0.5;
+          const elapsed = previous ? e.timeStamp - previous.time : Infinity;
+          const dx = elapsed < 100 ? x - previous.x : 0,
+            dy = elapsed < 100 ? y - previous.y : 0;
+          previous = { x, y, time: e.timeStamp };
+          const length = dx * dx + dy * dy;
+          const strength =
+            2.8 + min(4, ((Math.sqrt(length) * step) / max(1, elapsed)) * 2.5);
+          const radius = W < 540 ? 12 : 16;
+          // Distance to the entire pointer segment avoids gaps on fast swipes.
+          for (
+            let j = max(0, Math.floor(min(y, y - dy) - radius));
+            j < min(M, max(y, y - dy) + radius);
+            j++
+          ) {
+            for (
+              let i = max(0, Math.floor(min(x, x - dx) - radius));
+              i < min(N, max(x, x - dx) + radius);
+              i++
+            ) {
+              const u = length
+                ? min(1, max(0, ((x - i) * dx + (y - j) * dy) / length))
+                : 0;
+              const a = i - x + dx * u,
+                b = j - y + dy * u,
+                d = hypot(a, b);
+              if (d >= radius) continue;
+              const id = j * N + i,
+                old = pulses.get(id);
+              const power = strength * (1 - d / radius) ** 2;
+              if (old && old.age < 0.15 && power <= old.power) continue;
+              const angle =
+                (d < 0.01 ? noise(id) * 6.28 : Math.atan2(b, a)) +
+                (noise(id) - 0.5) * 0.8;
+              pulses.set(id, {
+                i,
+                j,
+                power,
+                angle,
+                age: -d * 0.006,
+                x: old?.x || 0,
+                y: old?.y || 0,
+              });
+            }
+          }
+        }
+        function ripple(dt) {
+          let left = N,
+            right = 0,
+            top = M,
+            bottom = 0;
+          for (const [id, p] of pulses) {
+            p.age += dt;
+            if (p.age > 0.68) {
+              pulses.delete(id);
+              continue;
+            }
+            if (p.age > 0) {
+              const distance =
+                p.power * 1.65 * exp(-8 * p.age) * sin(23 * p.age);
+              const blend = 1 - exp(-55 * dt);
+              p.x += (cos(p.angle) * distance - p.x) * blend;
+              p.y += (sin(p.angle) * distance - p.y) * blend;
+            }
+            left = min(left, p.i);
+            right = max(right, p.i);
+            top = min(top, p.j);
+            bottom = max(bottom, p.j);
+          }
+          if (!pulses.size || top > Y + 8) return;
+          // Keep the cached skyline outside the disturbed patch.
+          c.save();
+          c.beginPath();
+          c.rect(
+            (left - 9) * step,
+            (top - 9) * step,
+            (right - left + 19) * step,
+            (bottom - top + 19) * step,
+          );
+          c.clip();
+          c.fillStyle = sky;
+          c.fillRect(0, 0, W, Y * step);
+          for (const point of dots) {
+            if (
+              point.x >= left - 12 &&
+              point.x <= right + 12 &&
+              point.y >= top - 12 &&
+              point.y <= bottom + 12
+            )
+              dot(c, point.x, point.y, point.r, point.col);
+          }
+          c.restore();
+        }
         function dot(ctx, x, y, r, col) {
+          if (ctx !== c) dots.push({ x, y, r, col });
+          else if (pulses.size && x >= 0 && x < N - 0.5) {
+            const pulse = pulses.get(Math.round(y) * N + Math.round(x));
+            if (pulse) {
+              x += pulse.x;
+              y += pulse.y;
+            }
+          }
           ctx.fillStyle = col;
           ctx.beginPath();
           ctx.arc((x + 0.5) * step, (y + 0.5) * step, r * step, 0, 6.284);
@@ -805,6 +932,9 @@
           };
         function build() {
           const mode = night ? 0 : view;
+          dots.length = 0;
+          pulses.clear();
+          previous = null;
           W = canvas.clientWidth;
           H = canvas.clientHeight;
           step = W < 540 ? 3 : 3.5;
@@ -829,6 +959,7 @@
                 ? ["#433780", "#9150ad", "#ea749a", "#ffa872"]
                 : ["#ffb3ad", "#ff7178", "#ff9261", "#ffce78"]
           ).forEach((s, i) => grad.addColorStop(i / 3, s));
+          sky = grad;
           g.fillStyle = grad;
           g.fillRect(0, 0, W, H);
           const sx = N * 0.66,
@@ -985,9 +1116,10 @@
             if (x < N * 0.18 || x > N * 0.73)
               dot(g, x, Y - 1, 0.55, x % 3 ? ink : white);
         }
-        function render(t) {
+        function render(t, dt = 0) {
           if (!night) star.style.transform = `rotate(${3.5 * sin(t * 1.4)}deg)`;
           c.drawImage(scene, 0, 0, W, H);
+          if (pulses.size) ripple(dt);
           c.fillStyle = night ? "#28214b" : "#862756";
           c.fillRect(0, Y * step, W, H);
           for (let y = Y; y < M; y++) {
@@ -1107,20 +1239,16 @@
               dot(c, x + 1, y, 0.53, gold);
             }
           }
-          if (hover)
-            for (let j = -7; j <= 7; j++)
-              for (let i = -7; i <= 7; i++) {
-                const d = hypot(i, j);
-                if (d < 7) dot(c, mx + i, my + j, (1 - d / 7) * 0.55, white);
-              }
         }
-        canvas.onpointermove = (e) => {
-          const r = canvas.getBoundingClientRect();
-          mx = Math.floor((e.clientX - r.left) / step);
-          my = Math.floor((e.clientY - r.top) / step);
-          hover = true;
-        };
-        canvas.onpointerleave = () => (hover = false);
+        canvas.onpointermove = disturb;
+        canvas.onpointerdown = disturb;
+        canvas.onpointerleave =
+          canvas.onpointerup =
+          canvas.onpointercancel =
+            () => {
+              previous = null;
+            };
+        render.moving = () => pulses.size > 0;
         new ResizeObserver(() => {
           build();
           render(0);
@@ -1138,10 +1266,12 @@
         t = 0,
         frame = 0;
       function tick(now) {
-        if (now - last >= 40) {
-          t += Math.min(80, now - last) / 1000;
+        const moving = [...active].some((el) => scenes.get(el).moving());
+        if (now - last >= (moving ? 14 : 40)) {
+          const dt = Math.min(80, now - last) / 1000;
+          t += dt;
           last = now;
-          active.forEach((el) => scenes.get(el)(t));
+          active.forEach((el) => scenes.get(el)(t, dt));
         }
         frame = requestAnimationFrame(tick);
       }
