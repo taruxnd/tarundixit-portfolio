@@ -129,6 +129,15 @@
         position: relative;
         margin: 0;
       }
+      #paper-star {
+        position: absolute;
+        top: 0;
+        left: 4%;
+        width: 10%;
+        pointer-events: none;
+        transform-origin: top center;
+        filter: drop-shadow(0 1px 7px #ffdf83);
+      }
       canvas {
         display: block;
         width: 100%;
@@ -485,6 +494,23 @@
           role="img"
           aria-label="A dot illustration of Mumbai’s Sea Link with a ferry and two sailboats at sunset"
         ></canvas>
+        <svg id="paper-star" aria-hidden="true" viewBox="0 0 100 157">
+          <path stroke="#843846" stroke-width="1.6" d="M50 0V51"/>
+          <circle cx="50" cy="41" r="4" fill="#ffed98"/>
+          <g id="star-fold">
+            <path d="M50 97L39.4 82.44 50 48Z" fill="#ffed90"/>
+            <path d="M50 97L60.6 82.44 50 48Z" fill="#ee423c"/>
+            <path d="M50 97L50 48" stroke="white"/>
+            <path fill="#fffbd4" d="M54 72l2 6-2 4-2-4z"/>
+            <circle cx="54" cy="86" r="1.5" fill="white"/>
+            <circle cx="46" cy="81" r="2" fill="#ff945e"/>
+          </g>
+          <use href="#star-fold" transform="rotate(72 50 97)"/>
+          <use href="#star-fold" transform="rotate(144 50 97)"/>
+          <use href="#star-fold" transform="rotate(216 50 97)"/>
+          <use href="#star-fold" transform="rotate(288 50 97)"/>
+          <circle cx="50" cy="97" r="5" fill="#fffbd5"/>
+        </svg>
         <figcaption>
           <button id="place" aria-label="Next Mumbai scene, currently Sea Link">
             1/3 · Sea Link →</button
@@ -724,6 +750,12 @@
         sync();
       };
       toggle();
+      reduce.addEventListener("change", () => {
+        paused = reduce.matches;
+        toggle();
+        sync();
+      });
+      const star = document.querySelector("#paper-star");
       let view = 0;
       const place = document.querySelector("#place");
       function city(canvas) {
@@ -954,6 +986,7 @@
               dot(g, x, Y - 1, 0.55, x % 3 ? ink : white);
         }
         function render(t) {
+          if (!night) star.style.transform = `rotate(${3.5 * sin(t * 1.4)}deg)`;
           c.drawImage(scene, 0, 0, W, H);
           c.fillStyle = night ? "#28214b" : "#862756";
           c.fillRect(0, Y * step, W, H);
