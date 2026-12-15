@@ -17,7 +17,7 @@
     <style>
       @font-face {
         font-family: "Geist Serif";
-        src: url(/fonts/ishika/geist-serif.woff2) format("woff2");
+        src: url(fonts/ishika/geist-serif.woff2) format("woff2");
         font-display: swap;
       }
       * {
@@ -194,7 +194,7 @@
         margin: 0;
         border-radius: 50%;
         border: none;
-        background: #ffe6d9 url("/mumbai-7f4a9d21.png") left bottom / 600% 102%
+        background: #ffe6d9 url("mumbai-7f4a9d21.png") left bottom / 600% 102%
           no-repeat;
         cursor: pointer;
       }
@@ -492,6 +492,91 @@
           scroll-behavior: auto;
         }
       }
+
+      .intro {
+        position: relative;
+        padding-bottom: 68px;
+      }
+      .intro .actions {
+        margin-top: 70px;
+      }
+      #ishika-name {
+        cursor: pointer;
+      }
+      .mini {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 3;
+        pointer-events: none;
+        width: 50px;
+        height: 64px;
+        transform-origin: 50% 100%;
+        filter: drop-shadow(0 2px 1px #49161123);
+      }
+      .mini-face {
+        position: absolute;
+        top: 0;
+        left: 3px;
+        width: 44px;
+        height: 44px;
+        background: url("mumbai-7f4a9d21.png") 100% bottom / 600% 102% no-repeat;
+        clip-path: polygon(
+          0 0,
+          100% 0,
+          100% 82%,
+          71% 84%,
+          62% 96%,
+          38% 96%,
+          25% 84%,
+          0 82%
+        );
+      }
+      .mini svg {
+        overflow: visible;
+      }
+      .greeting:not(:empty) {
+        position: absolute;
+        bottom: 12px;
+        right: 95px;
+        z-index: 2;
+        max-width: calc(100% - 110px);
+        padding: 11px 17px;
+        border: 2px solid #261c23;
+        border-radius: 24px;
+        background: white;
+        color: #261c23;
+        box-shadow: 0 3px #261c23;
+        font:
+          500 clamp(13px, 2.4vw, 18px)/1.2 Arial,
+          sans-serif;
+        letter-spacing: -0.035em;
+      }
+      .greeting:not(:empty)::after {
+        content: "";
+        position: absolute;
+        right: -9px;
+        bottom: 10px;
+        width: 14px;
+        height: 12px;
+        transform: skew(36deg) rotate(12deg);
+        border-right: 2px solid;
+        border-bottom: 2px solid;
+        background: white;
+      }
+      @media (max-width: 580px) {
+        .intro .actions {
+          margin-top: 58px;
+        }
+        .intro {
+          padding-bottom: 62px;
+        }
+        .greeting:not(:empty) {
+          right: 70px;
+          max-width: calc(100% - 83px);
+          padding: 10px 13px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -543,9 +628,9 @@
           <button
             type="button"
             class="portrait"
-            aria-label="Wave hello to Ishika"
+            aria-label="Meet mini Ishika"
           ></button>
-          <h1>
+          <h1 id="ishika-name">
             Ishika Dixit<svg
               viewBox="0 0 48 48"
               fill="none"
@@ -563,8 +648,8 @@
         <div class="meta">
           <span class="role"
             >product designer at
-            <img class="ink" src="/hownow-wordmark-ink.png" alt="HowNow" />
-            <img class="cream" src="/hownow-wordmark-cream.png" alt="HowNow"
+            <img class="ink" src="hownow-wordmark-ink.png" alt="HowNow" />
+            <img class="cream" src="hownow-wordmark-cream.png" alt="HowNow"
           /></span>
           <b></b> mumbai, india
         </div>
@@ -579,6 +664,42 @@
             >full portfolio ↗</a
           >
         </div>
+        <div class="mini" aria-hidden="true" hidden>
+          <svg
+            viewBox="0 0 50 64"
+            width="50"
+            height="64"
+            stroke="#261a2c"
+            stroke-width="2"
+            stroke-linejoin="round"
+          >
+            <g id="leg">
+              <path fill="#4e4169" d="M16 46h8v14h-8z" />
+              <path fill="#fff4e8" d="M16 58h9l3 3v2H16Z" />
+            </g>
+            <use href="#leg-copy" id="second-leg" />
+            <defs>
+              <g id="leg-copy">
+                <path fill="#4e4169" d="M26 46h8v14h-8z" />
+                <path fill="#fff4e8" d="M26 58h9l3 3v2H26Z" />
+              </g>
+            </defs>
+            <path fill="#713c76" d="M15 36H35L37 51H13Z" />
+            <path stroke="#ad6fa8" d="M25 40v9M17 47h5" />
+            <defs>
+              <g id="sleeve">
+                <rect x="-3" width="7" height="11" rx="3" fill="#783d78" />
+                <circle cy="12" r="3.5" fill="#c98155" />
+              </g>
+            </defs>
+            <use href="#sleeve" id="left-hand" />
+          </svg>
+          <div class="mini-face"></div>
+          <svg style="position:absolute;inset:0" viewBox="0 0 50 64" width="50" height="64" stroke="#261a2c" stroke-width="2">
+            <use href="#sleeve" id="right-hand" />
+          </svg>
+        </div>
+        <div class="greeting" role="status"></div>
       </section>
       <hr />
       <section id="work">
@@ -759,7 +880,167 @@
           reduce.matches ? 1000 : 155,
         );
       }
-      portrait.addEventListener("click", hello);
+
+      const intro = portrait.closest(".intro"),
+        mini = intro.querySelector(".mini"),
+        bubble = intro.querySelector(".greeting"),
+        face = mini.querySelector(".mini-face"),
+        cta = intro.querySelector(".actions a:last-child");
+      const [leg, otherLeg, leftHand, rightHand] = [
+        "leg",
+        "second-leg",
+        "left-hand",
+        "right-hand",
+      ].map((id) => document.getElementById(id));
+      let route,
+        journey = 0,
+        started = 0;
+      // Measure in intro coordinates so the shoes meet both edges at any width.
+      function measureRoute() {
+        const box = intro.getBoundingClientRect(),
+          a = portrait.getBoundingClientRect(),
+          b = cta.getBoundingClientRect();
+        const small = box.width <= 580,
+          finish = box.width - (small ? 35 : 58);
+        const landing = b.left - box.left + b.width * (small ? 0.32 : 0.5);
+        route = {
+          start: a.left - box.left + a.width / 2,
+          origin: a.top - box.top + a.height * 0.78,
+          landing,
+          platform: b.top - box.top,
+          floor: box.height,
+          finish,
+          divider: landing + Math.min(190, (finish - landing) * 0.55),
+          size: small ? 0.8 : 1,
+        };
+      }
+      function pose(ms) {
+        const {
+          start,
+          origin,
+          landing,
+          platform,
+          floor,
+          divider,
+          finish,
+          size,
+        } = route;
+        const progress = (begin, duration) =>
+          Math.min(1, Math.max(0, (ms - begin) / duration));
+        const ease = (u) => u * u * (3 - 2 * u);
+        const arc = (u) => 4 * u * (1 - u);
+        let x = start,
+          y = origin,
+          scale = 1,
+          squash = 0,
+          tilt = 0,
+          stride = 0,
+          lift = 0,
+          hi = 0;
+        if (ms < 410) {
+          const u = progress(0, 410);
+          x += 42 * ease(u);
+          y += (18 - origin) * (2 * u - u * u);
+          scale = 0.15 + 0.85 * ease(progress(0, 260));
+          lift = u;
+          tilt = 9 * u;
+        } else if (ms < 1390) {
+          const u = progress(410, 655);
+          x = start + 42 + (landing - start - 42) * u;
+          y = 18 + (platform - 18) * u * u;
+          lift = 1 - u * u;
+          tilt = 9 * (1 - u);
+          squash = arc(progress(1065, 160)) + 0.6 * arc(progress(1280, 110));
+        } else if (ms < 2180) {
+          const u = progress(1390, 610);
+          x = landing + (divider - landing) * u;
+          y = platform + (floor - platform) * u - arc(u) * 78;
+          lift = arc(u);
+          tilt = 10 * lift;
+          squash = arc(progress(2000, 180));
+        } else {
+          const u = progress(2180, Math.max(420, (finish - divider) * 3.2));
+          const phase =
+            u * Math.PI * 2 * Math.max(2, Math.round((finish - divider) / 60));
+          x = divider + (finish - divider) * u;
+          y = floor - 5 * Math.abs(Math.sin(phase));
+          stride = Math.sin(phase);
+          tilt = 6 * Math.sin(Math.PI * u);
+          if (u === 1) {
+            hi = 1;
+            if (!bubble.textContent) {
+              bubble.textContent = "How can I help you today?";
+              if (!reduce.matches)
+                bubble.animate(
+                  [
+                    { opacity: 0, transform: "translateY(6px) scale(.92)" },
+                    { opacity: 1, transform: "none" },
+                  ],
+                  { duration: 240, easing: "ease-out" },
+                );
+            }
+          }
+        }
+        const spread = 7 + 34 * lift + 38 * stride;
+        leg.setAttribute("transform", "rotate(" + spread + " 20 48)");
+        otherLeg.setAttribute("transform", "rotate(" + -spread + " 30 48)");
+        leftHand.setAttribute(
+          "transform",
+          "translate(15 37) rotate(" + (14 + 85 * lift - 50 * stride) + ")",
+        );
+        rightHand.setAttribute(
+          "transform",
+          "translate(35 37) rotate(" +
+            (hi
+              ? -124 + 13 * Math.sin(ms * 0.021)
+              : -14 - 90 * lift + 50 * stride) +
+            ")",
+        );
+        face.style.backgroundPositionX = hi ? "80%" : "100%";
+        const k = scale * size;
+        mini.style.transform =
+          "translate(" +
+          (x - 25) +
+          "px," +
+          (y - 64) +
+          "px) rotate(" +
+          tilt +
+          "deg) scale(" +
+          (hi ? -1 : 1) * k * (1 + 0.1 * squash) +
+          "," +
+          k * (1 - 0.18 * squash) +
+          ")";
+      }
+      function animateMini(now) {
+        const ms = reduce.matches
+          ? 4500
+          : Math.min(4500, Math.max(0, now - started));
+        pose(ms);
+        journey = ms < 4500 ? requestAnimationFrame(animateMini) : 0;
+      }
+      function launch() {
+        cancelAnimationFrame(journey);
+        bubble.textContent = "";
+        measureRoute();
+        mini.hidden = false;
+        started = performance.now();
+        animateMini(started);
+      }
+      new ResizeObserver(() => {
+        if (mini.hidden) return;
+        measureRoute();
+        if (!journey) pose(4500);
+      }).observe(intro);
+      portrait.addEventListener("click", launch);
+      document.querySelector("#ishika-name").addEventListener("click", launch);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          cancelAnimationFrame(journey);
+          journey = 0;
+          mini.hidden = true;
+          bubble.textContent = "";
+        }
+      });
       portrait.addEventListener("pointerenter", (e) => {
         if (e.pointerType === "mouse") hello();
       });
