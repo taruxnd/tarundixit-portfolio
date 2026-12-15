@@ -172,7 +172,37 @@
         padding: 38px 5%;
       }
       .intro {
-        padding-top: 30px;
+        display:flow-root;
+        position: relative;
+        padding-top: 0;
+        padding-bottom: clamp(34px,6vw,52px);
+      }
+      .portrait {
+        display:block;
+        position:relative;
+        width:clamp(84px,15vw,116px);
+        aspect-ratio:1;
+        margin:clamp(-58px,-7vw,-42px) 0 22px;
+        background:#ffe6d9 url("/mumbai-7f4a9d21.png") left bottom / 600% 102% no-repeat;
+        border:5px solid var(--bg);
+        border-radius:28%;
+        box-shadow:0 4px 12px #4b1b2420;
+        cursor:pointer;
+        padding:0;
+        transform:rotate(-4deg);
+        transition:transform .25s;
+      }
+      .portrait:hover,.portrait:focus-visible {transform:rotate(3deg)}
+      .intro time {position:absolute;right:5%;top:21px}
+      .intro h1 {font-size:clamp(43px,9vw,72px)}
+      .intro .meta {margin:16px 0 24px}
+      @media(max-width:580px){
+        .intro .meta {font-size:clamp(10px,2.9vw,12px)}
+        .portrait {margin-bottom:20px}
+        .intro .meta {margin:12px 0 20px}
+      }
+      @media(prefers-reduced-motion: reduce){
+        .portrait {transition:none}
       }
       h1,
       h2,
@@ -445,6 +475,7 @@
         </figcaption>
       </figure>
       <section class="intro">
+        <button type="button" class="portrait" aria-label="Wave hello to Ishika"></button>
         <div class="row">
           <h1>
             ishika dixit<svg
@@ -462,7 +493,7 @@
           <time aria-label="Mumbai time"></time>
         </div>
         <div class="meta">product designer at HowNow <b></b> mumbai, india</div>
-        <p>I design digital products and build working prototypes in React.</p>
+        <p>designer who builds what she designs.</p>
         <div class="actions">
           <a class="pill primary" href="#work">see my work ↓</a
           ><a
@@ -527,16 +558,12 @@
       </section>
       <hr />
       <section id="about">
-        <h2>behind the pixels</h2>
+        <h2>about me</h2>
         <p>
-          My path into design started with engineering. I still like to get a
-          little code under my fingernails, especially when a design looks ready
-          but the interaction feels off.
+          i’m a product designer at HowNow, a learning platform. i work on admin tools, learner experiences and AI features.
         </p>
         <p>
-          At HowNow, I work on learning experiences, admin tools and AI
-          features. A prototype lets the team try the awkward bits together,
-          from a long loading state to an empty search.
+          i build my designs in React so the team can click through real states, including the awkward ones. what happens when a search comes up empty, or someone leaves halfway through onboarding? try the two concepts in the playground above.
         </p>
         <a href="https://ishikadixit.com/" class="line"
           >Explore my case studies · access required ↗</a
@@ -635,6 +662,24 @@
         setTimeout(() => (copy.textContent = "Copy"), 2000);
       };
       const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+      const portrait = document.querySelector(".portrait");
+      let wave;
+      function hello() {
+        clearInterval(wave);
+        const frames = reduce.matches ? [2] : [2,3,2,3,2,3,2,0,1];
+        portrait.style.backgroundPositionX = "40%";
+        wave = setInterval(() => {
+          portrait.style.backgroundPositionX = (frames.shift() ?? 0) * 20 + "%";
+          if (!frames.length) {
+            clearInterval(wave);
+            portrait.style.backgroundPositionX = "0%";
+          }
+        }, reduce.matches ? 1000 : 155);
+      }
+      portrait.addEventListener("click", hello);
+      portrait.addEventListener("pointerenter", e => {
+        if (e.pointerType === "mouse") hello();
+      });
       let paused = reduce.matches;
       const button = document.querySelector("#pause");
       function toggle() {
