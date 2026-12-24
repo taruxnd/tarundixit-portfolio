@@ -29,6 +29,8 @@ interface ShootingStarsBackgroundProps {
   parallax?: boolean;
   parallaxStrength?: number;
   reducedMotion?: boolean;
+  /** Hold the picture while something opaque covers it. */
+  covered?: boolean;
 }
 
 type Star = {
@@ -96,9 +98,12 @@ export default function ShootingStarsBackground({
   parallax = true,
   parallaxStrength = 25,
   reducedMotion = false,
+  covered = false,
 }: ShootingStarsBackgroundProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const coveredRef = useRef(covered);
+  coveredRef.current = covered;
   const settingsRef = useRef({
     starColor: THEME.starColor,
     nebulaEnabled: THEME.nebulaEnabled,
@@ -222,6 +227,10 @@ export default function ShootingStarsBackground({
     const frame = (ts: number) => {
       const dt = Math.min((ts - lastTs) / 1000, 0.05);
       lastTs = ts;
+      if (coveredRef.current) {
+        state.rafId = requestAnimationFrame(frame);
+        return;
+      }
       const cfg = settingsRef.current;
       const { width: w, height: h } = state;
       if (!w || !h) {

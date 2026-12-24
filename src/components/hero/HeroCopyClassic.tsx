@@ -11,7 +11,7 @@ import Image from "next/image";
 
 // Same origin, not the CDN: next/image optimizes it from the deployment, and a
 // cold jsDelivr fetch right after a deploy could time out into a broken image.
-const AVATAR_IMAGE = "/profile/tarun-avatar.jpg";
+const AVATAR_IMAGE = "/profile/tarun-avatar-kid.jpg";
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 24 },

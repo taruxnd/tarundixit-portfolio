@@ -1,16 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  FigmaNameTag,
-  FigmaPointer,
-  YouPointer,
-  YouTag,
-} from "./CursorParts";
+import { YouPointer, YouTag } from "./CursorParts";
 import { usePointerFollow } from "./usePointerFollow";
-import { useRoamingCursor } from "./useRoamingCursor";
-import { useAmbientHeroSelect } from "./useAmbientHeroSelect";
-import FigmaMarquee from "./FigmaMarquee";
 import {
   isFinePointerDevice,
   resolveCursorMode,
@@ -18,9 +10,6 @@ import {
   type CursorMode,
 } from "./utils";
 import "./cursor.css";
-
-const FIGMA_COLOR = "#0D99FF";
-const ROAMING_NAME = "Tarun Dixit";
 
 function YouCursor({ enabled }: { enabled: boolean }) {
   const [visible, setVisible] = useState(true);
@@ -66,25 +55,6 @@ function YouCursor({ enabled }: { enabled: boolean }) {
   );
 }
 
-function RoamingFigmaCursor({ enabled }: { enabled: boolean }) {
-  const roaming = useRoamingCursor(enabled);
-  const { marquee, color } = useAmbientHeroSelect(enabled, roaming);
-
-  if (!enabled) return null;
-
-  return (
-    <>
-      <div ref={roaming.nodeRef} className="figma-cursor" aria-hidden>
-        <FigmaPointer color={FIGMA_COLOR} />
-        <div className="figma-cursor__tag-wrap">
-          <FigmaNameTag name={ROAMING_NAME} color={FIGMA_COLOR} />
-        </div>
-      </div>
-      {marquee ? <FigmaMarquee rect={marquee} color={color} /> : null}
-    </>
-  );
-}
-
 export default function CursorLayer() {
   const [enabled, setEnabled] = useState(false);
 
@@ -101,10 +71,5 @@ export default function CursorLayer() {
 
   if (!enabled) return null;
 
-  return (
-    <>
-      <RoamingFigmaCursor enabled={enabled} />
-      <YouCursor enabled={enabled} />
-    </>
-  );
+  return <YouCursor enabled={enabled} />;
 }

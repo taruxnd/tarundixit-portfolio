@@ -51,3 +51,6 @@ src/components/*-framer-app-optimized/
 src/components/www-*-optimized/
 src/components/liquid-metal-button/
 .backup/
+
+# Private outreach notes, never published
+outreach/

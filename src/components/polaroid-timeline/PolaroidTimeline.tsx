@@ -1,25 +1,26 @@
 "use client";
 
+import { useRef } from "react";
 import dynamic from "next/dynamic";
 const TimelineBee=dynamic(()=>import("@/components/hero-bee/HeroBee"),{ssr:false});
 
 import { contentContainerClassName } from "@/lib/sectionLayout";
 import { stripFontClassName } from "@/lib/heroFonts";
-import { FramerRuntimeIsland } from "./src/components/FramerRuntimeIsland";
-import "./src/app/framer.css";
-import "./polaroid-embed.css";
+import { useNear } from "@/lib/useNear";
+import JourneyString from "./JourneyString";
+import "./polaroid-timeline.css";
 
-/**
- * About section: our title/subtitle + the exact Framer zip island
- * (pins, string, flip polaroids via framerusercontent runtime).
- */
+/** Home section: the journey as polaroids pinned along a string that draws itself on scroll. */
 export default function PolaroidTimeline() {
+  const section = useRef<HTMLElement>(null);
+  const near = useNear(section, "60% 0px");
   return (
     <section
+      ref={section}
       className={`polaroid-timeline-embed theme-transition ${stripFontClassName}`}
       aria-labelledby="polaroid-timeline-heading"
     >
-      <TimelineBee placement="timeline" />
+      {near ? <TimelineBee placement="timeline" /> : null}
       <div className={`${contentContainerClassName} polaroid-timeline-embed__inner`}>
         <header className="polaroid-timeline-embed__header">
           <h2
@@ -29,13 +30,10 @@ export default function PolaroidTimeline() {
             A few frames from the journey.
           </h2>
           <p className="polaroid-timeline-embed__subline">
-            Hover a polaroid to flip it.
+            Tap or hover a polaroid to flip it.
           </p>
         </header>
-
-        {/* FramerRuntimeIsland mounts #main here — same hydrate as the zip preview */}
-        <div id="polaroid-timeline-host" className="polaroid-timeline-embed__host" />
-        <FramerRuntimeIsland />
+        <JourneyString />
       </div>
     </section>
   );

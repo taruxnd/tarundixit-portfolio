@@ -72,6 +72,8 @@ function FlipLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
+      // A PDF, not a page: prefetching it would download it on every visit.
+      prefetch={href.endsWith(".pdf") ? false : undefined}
       onClick={(event) => {
         if (label === "Resume") launchResumePlane(event);
       }}

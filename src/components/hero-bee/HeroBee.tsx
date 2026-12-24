@@ -34,6 +34,8 @@ export default function HeroBee({ placement = "hero", storm = false }: {
     } catch {
       return;
     }
+    // Reading shader logs back from the GPU blocks the page.
+    renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;

@@ -64,3 +64,22 @@
 @media(max-width:767px){.basketball-contact .basketball-heading{font-size:32px;margin-bottom:10px}.basketball-contact .basketball-invitation{font-size:13px;max-width:290px;margin-bottom:14px}.basketball-note-link{font-size:13px}}
 
 @media(min-width:768px){.basketball-contact{top:var(--tree-top,8%);transform:none}}
+
+.basketball-tree canvas { width:100%;height:100% }
+.oak-spark { position:absolute;border-radius:50% }
+.basketball-lantern { position:absolute;z-index:6;transform:translate(-50%,-50%);border:0;padding:0;border-radius:50%;background:transparent;cursor:pointer;touch-action:manipulation }
+.basketball-lantern[hidden] { display:none }
+.basketball-lantern:focus-visible { outline:2px solid #ffdf98;outline-offset:3px }
+.oak-spark {
+  width:3px;height:3px;background:#fffaac;
+  box-shadow:0 0 5px 1px #ffe252,0 0 12px 4px #ffb12077;
+  opacity:.65;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .oak-spark {animation:oak-drift infinite ease-in-out}
+}
+@keyframes oak-drift {
+  0%,100% {opacity:.1;transform:translate(-6px,9px)}
+  36% {opacity:1;transform:translate(9px,-8px)}
+  70% {opacity:.35;transform:translate(-12px,-14px)}
+}

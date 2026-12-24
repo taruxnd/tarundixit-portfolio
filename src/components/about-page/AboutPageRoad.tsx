@@ -2,9 +2,7 @@
 
 import { Check, X } from "lucide-react";
 import Image from "next/image";
-import dynamic from "next/dynamic";
 import { assetUrl } from "@/lib/cdnAssets";
-import { whenTimelineReady } from "@/lib/polaroidTimeline";
 import {
   useCallback,
   useEffect,
@@ -14,6 +12,7 @@ import {
   useState,
   type MouseEvent as ReactMouseEvent,
 } from "react";
+import RoadCar from "./RoadCar";
 import "./about-page-road.css";
 import "./road/road-game.css";
 import {
@@ -28,35 +27,8 @@ import {
   type CarOptions,
 } from "./road/trafficController";
 
-const AboutPageWagonR = dynamic(() => import("./AboutPageWagonR"), {
-  ssr: false,
-});
-const AboutPageCarry = dynamic(() => import("./AboutPageCarry"), {
-  ssr: false,
-});
-const AboutPageGlbCar = dynamic(() => import("./AboutPageGlbCar"), {
-  ssr: false,
-});
-
-/** Start loading GLBs ~1 viewport before the road enters view. */
+/** Start loading the cars ~1 viewport before the road enters view. */
 const LOAD_ROOT_MARGIN = "100% 0px";
-
-/**
- * Head start: once the work section is on screen and the polaroid timeline has
- * loaded (so the two don't fight for bandwidth), fetch the car files into the
- * HTTP cache one by one (low priority, first car first), so the loaders above
- * hit the cache instead of starting 7 MB of downloads a screen before the road.
- * Keep in sync with the model URLs in the car components.
- */
-const PREFETCH_TRIGGER_ID = "work";
-const DRACO_FILES = ["/draco/draco_wasm_wrapper.js", "/draco/draco_decoder.wasm"];
-const MODEL_FILES: Record<string, string> = {
-  "kia-carens": "/models/kia-carens.glb",
-  "wagonr-a": "/models/suzuki-wagonr.glb",
-  "maruti-800": "/models/maruti-800.glb",
-  carry: "/models/suzuki-carry.glb",
-  "wagonr-b": "/models/suzuki-wagonr.glb",
-};
 
 const CARS: Record<string, { voice: HornVoice; honk: string }> = {
   "kia-carens": { voice: "mpv", honk: "पों पों" },
@@ -268,9 +240,9 @@ export default function AboutPageRoad() {
   const postRef = useRef<Post | null>(null);
   const questionRef = useRef(0);
 
-  /** Sticky: once near, keep GLB modules mounted (avoid re-downloading models). */
+  /** Sticky: once near, the cars stay mounted. */
   const [loadCars, setLoadCars] = useState(false);
-  /** Live visibility: pause WebGL + traffic when the road is off-screen. */
+  /** Live visibility: pause wheels + traffic when the road is off-screen. */
   const [animateCars, setAnimateCars] = useState(false);
   const [compact, setCompact] = useState(false);
   const [post, setPost] = useState<Post | null>(null);
@@ -498,31 +470,6 @@ export default function AboutPageRoad() {
   const show = (id: string) => loadCars && !(compact && COMPACT_SKIP.has(id));
 
   useEffect(() => {
-    const trigger = document.getElementById(PREFETCH_TRIGGER_ID) ?? roadRef.current;
-    if (!trigger) return;
-    let cancelled = false;
-    const prefetch = async () => {
-      const compactNow = window.matchMedia(COMPACT_QUERY).matches;
-      const models = WAVE_ORDER.filter((id) => !(compactNow && COMPACT_SKIP.has(id))).map((id) => MODEL_FILES[id]);
-      for (const url of [...DRACO_FILES, ...new Set(models)]) {
-        if (cancelled) return;
-        // Sequential, so the first car on the road is ready first.
-        await fetch(url, { priority: "low" } as RequestInit).then((res) => res.blob()).catch(() => undefined);
-      }
-    };
-    const io = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) return;
-      io.disconnect();
-      void whenTimelineReady().then(prefetch);
-    });
-    io.observe(trigger);
-    return () => {
-      cancelled = true;
-      io.disconnect();
-    };
-  }, []);
-
-  useEffect(() => {
     const road = roadRef.current;
     if (!road) return;
 
@@ -590,11 +537,11 @@ export default function AboutPageRoad() {
           onClick={onLaneClick}
           onPointerDown={unlockRoadAudio}
         >
-          {show("wagonr-b") ? <AboutPageWagonR lane="b" {...carProps("wagonr-b")} /> : null}
-          {show("maruti-800") ? <AboutPageGlbCar id="maruti-800" {...carProps("maruti-800")} /> : null}
-          {show("wagonr-a") ? <AboutPageWagonR lane="a" {...carProps("wagonr-a")} /> : null}
-          {show("carry") ? <AboutPageCarry {...carProps("carry")} /> : null}
-          {show("kia-carens") ? <AboutPageGlbCar id="kia-carens" {...carProps("kia-carens")} /> : null}
+          {show("wagonr-b") ? <RoadCar sheet="wagonr" className="about-road__glb-car--wagonr about-road__glb-car--wagonr-b" {...carProps("wagonr-b")} /> : null}
+          {show("maruti-800") ? <RoadCar sheet="maruti-800" className="about-road__glb-car--maruti-800" {...carProps("maruti-800")} /> : null}
+          {show("wagonr-a") ? <RoadCar sheet="wagonr" className="about-road__glb-car--wagonr about-road__glb-car--wagonr-a" {...carProps("wagonr-a")} /> : null}
+          {show("carry") ? <RoadCar sheet="carry" className="about-road__glb-car--carry" {...carProps("carry")} /> : null}
+          {show("kia-carens") ? <RoadCar sheet="kia-carens" className="about-road__glb-car--kia-carens" {...carProps("kia-carens")} /> : null}
         </div>
 
         <Checkpost open={barrierOpen} />

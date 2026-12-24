@@ -36,6 +36,9 @@ export function rigArmor(model: T.Group, hat?: T.Group, can?: T.Group) {
   model.traverse((node) => {
     if (node instanceof T.SkinnedMesh) {
       node.frustumCulled = false;
+      // The renderer sorts by this. Left empty, it poses every vertex to find it.
+      node.geometry.computeBoundingSphere();
+      node.boundingSphere = node.geometry.boundingSphere!.clone();
       node.material.emissiveIntensity = 1.6;
       // Lift the suit against the dark meadow without changing scene lights.
       node.material.color.multiplyScalar(1.38);

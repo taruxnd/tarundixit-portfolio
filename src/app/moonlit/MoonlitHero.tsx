@@ -5,6 +5,7 @@ import { RESUME_DOWNLOAD_URL } from "@/components/resume/launchResumePlane";
 import { Pause, Play, ArrowUpRight } from "lucide-react";
 import ShootingStarsBackground from "@/components/ShootingStarsBackground";
 import Meadow from "./Meadow";
+import Link from "next/link";
 import { preload } from "react-dom";
 import { assetUrl } from "@/lib/cdnAssets";
 import { vergeMaps } from "./garden";
@@ -111,7 +112,7 @@ export default function MoonlitHero() {
         <a href="/#top">Home</a>
         <a href="/#about">About</a>
         <a href={RESUME_DOWNLOAD_URL}>Resume</a>
-        <a href="/guestbook">Guestbook</a>
+        <Link href="/guestbook">Guestbook</Link>
         <a href="/#contact">Contact</a>
       </nav>
       <section className={geistSerif.className}>

@@ -1,0 +1,582 @@
+/* These global rules used to arrive with the Framer export this section replaced.
+ * They are unlayered, so they win over Tailwind's layers, and the rest of the
+ * home page is drawn with them. Keep them even though nothing here needs them. */
+html, body { box-sizing: border-box; margin: 0; padding: 0; }
+:root { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+* { box-sizing: border-box; -webkit-font-smoothing: inherit; }
+h1, h2, h3, h4, h5, h6, p, figure { margin: 0; }
+body, input, textarea, select, button { font-family: sans-serif; font-size: 12px; }
+body {
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+}
+
+.polaroid-timeline-embed {
+  position: relative;
+  width: 100%;
+  padding: clamp(3.5rem, 8vh, 6rem) 0 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.polaroid-timeline-embed__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.polaroid-timeline-embed__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: center;
+  width: 100%;
+  z-index: 2;
+}
+
+.polaroid-timeline-embed__heading {
+  margin: 0;
+  max-width: 22ch;
+  font-family: var(--font-geist-serif), Georgia, "Times New Roman", serif;
+  font-size: clamp(1.85rem, 3.2vw + 0.7rem, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  text-wrap: balance;
+  color: var(--text-primary);
+}
+
+.polaroid-timeline-embed__subline {
+  margin: 0;
+  max-width: min(36rem, 100%);
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+
+/* ── String and pins ─────────────────────────────────────────────── */
+
+.polaroid-timeline-embed__host {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 900px;
+  margin-inline: auto;
+  /* Bottom padding stands in for the flex gap the old loader element added. */
+  padding-top: 96px;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  overflow: clip;
+}
+
+/* Two card columns when there's room; on phones the rows overlap down the middle. */
+.journey {
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --spring: 0.3s ease-out;
+  --spring-pin: 0.3s ease-out;
+  position: relative;
+  flex: none;
+  width: clamp(388px, 100%, 588px);
+  padding: 40px;
+  isolation: isolate;
+  container-type: inline-size;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .journey,
+  .polaroid-lightbox {
+    --spring: 0.6s linear(0, 0.076, 0.243, 0.437, 0.618, 0.767, 0.879, 0.955, 1.002, 1.027, 1.037, 1.037, 1.032, 1.025, 1.018, 1.011, 1.006, 1.003, 1.001, 1);
+    --spring-pin: 0.5s linear(0, 0.101, 0.318, 0.559, 0.768, 0.922, 1.019, 1.067, 1.081, 1.073, 1.056, 1.037, 1.019, 1.007, 0.999, 0.995, 0.993, 0.994, 0.995, 0.997, 1);
+  }
+}
+
+.journey__string {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.journey__string path {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.journey__trail {
+  stroke: #d8c8a8;
+  stroke-dasharray: 2 10;
+  opacity: 0.25;
+}
+
+.journey__thread {
+  stroke: #ead9b6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.journey__thread--edge { transform: translateX(-1px); }
+
+.journey__pins {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.journey__pin {
+  --pin: clamp(20px, calc((100cqw + 80px) / 15), 40px);
+  position: absolute;
+  left: 50%;
+  width: var(--pin);
+  height: calc(var(--pin) * 1.8);
+  margin-left: calc(var(--pin) / -2);
+  margin-top: calc(var(--pin) * -1.92);
+  transform-origin: bottom center;
+  transition: scale var(--spring-pin);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.journey__pin[data-active] {
+  scale: 1.1;
+  animation: journey-pin-wobble 0.6s;
+}
+
+.journey__pin-glow {
+  position: absolute;
+  top: calc(var(--pin) * -0.3);
+  left: calc(var(--pin) * -0.3);
+  width: calc(var(--pin) * 1.6);
+  height: calc(var(--pin) * 1.6);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 194, 43, 0.38) 0%, rgba(245, 194, 43, 0.2) 40%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.journey__pin[data-active] .journey__pin-glow {
+  animation: journey-pin-glow 2.5s infinite;
+}
+
+.journey__pin-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--pin);
+  height: var(--pin);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe27a 0%, #f5c22b 45%, #c98f0a 100%);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  transition: box-shadow 0.3s ease-out;
+}
+
+.journey__pin[data-active] .journey__pin-head {
+  box-shadow: 0 6px 20px rgba(245, 194, 43, 0.4), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.journey__pin-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 -10px 20px rgba(0, 0, 0, 0.35), inset 0 6px 12px rgba(255, 255, 255, 0.3);
+}
+
+/* Both highlights: a soft wide one under a small hard one. */
+.journey__pin-head::after {
+  content: "";
+  position: absolute;
+  top: 12%;
+  left: 18%;
+  width: 35%;
+  height: 30%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  filter: blur(3px);
+}
+
+.journey__pin-needle {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--pin) * 0.12);
+  height: calc(var(--pin) * 0.8);
+  transform: translateX(-50%);
+  border-radius: calc(var(--pin) * 0.06);
+  background: linear-gradient(90deg, #999 0%, #ddd 20%, #fff 40%, #ddd 60%, #aaa 80%, #888 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* Small hard highlight, painted over the blurred one. */
+.journey__pin-needle::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - var(--pin) * 0.26);
+  bottom: calc(var(--pin) * 1.5);
+  width: calc(var(--pin) * 0.14);
+  height: calc(var(--pin) * 0.12);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.journey__pin-tip {
+  position: absolute;
+  bottom: calc(var(--pin) * -0.12);
+  left: 50%;
+  transform: translateX(-50%);
+  border: solid transparent;
+  border-width: calc(var(--pin) * 0.16) calc(var(--pin) * 0.072) 0;
+  border-top-color: #777;
+}
+
+@keyframes journey-pin-wobble {
+  0%, 100% { rotate: 0deg; animation-timing-function: ease-in-out; }
+  20% { rotate: -3deg; animation-timing-function: ease-in-out; }
+  40% { rotate: 3deg; animation-timing-function: ease-in-out; }
+  60% { rotate: -2deg; animation-timing-function: ease-in-out; }
+  80% { rotate: 2deg; animation-timing-function: ease-in-out; }
+}
+
+@keyframes journey-pin-glow {
+  0%, 100% { opacity: 0.45; scale: 1; animation-timing-function: ease-in-out; }
+  50% { opacity: 0.75; scale: 1.25; animation-timing-function: ease-in-out; }
+}
+
+/* ── Cards ───────────────────────────────────────────────────────── */
+
+.journey__rows {
+  position: relative;
+  z-index: 1;
+}
+
+.journey__row {
+  display: grid;
+  grid-template-columns: 1fr 60px 1fr;
+  gap: 24px;
+  margin-bottom: 60px;
+  transform: translateY(8px);
+  transition: transform 0.1s ease-out;
+}
+
+.journey__row:nth-child(even) { transform: translateY(-8px); }
+.journey__row:nth-child(odd) > .polaroid { grid-column: 1; justify-self: end; }
+.journey__row:nth-child(even) > .polaroid { grid-column: 3; justify-self: start; }
+
+.polaroid {
+  width: 200px;
+  height: 250px;
+  perspective: 1200px;
+  cursor: pointer;
+  outline-offset: 8px;
+  opacity: 0.4;
+  translate: 0 10px;
+  rotate: var(--tilt);
+  scale: 0.92;
+  transition: opacity 0.6s var(--ease), translate 0.6s var(--ease), rotate 0.6s var(--ease), scale var(--spring);
+}
+
+.polaroid[data-active] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+/* A dim card lights up while it shows its back. */
+.polaroid[data-flipped] {
+  opacity: 1;
+  transition-duration: 0.25s, 0.6s, 0.6s, 0.6s;
+}
+
+@media (hover: hover) {
+  .polaroid[data-active]:hover {
+    translate: 0 -8px;
+    rotate: calc(var(--tilt) * 0.5);
+    scale: 1.05;
+  }
+}
+
+.polaroid__flip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s var(--ease);
+}
+
+.polaroid[data-flipped] .polaroid__flip {
+  transform: rotateY(180deg);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.polaroid__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  border-radius: 3px;
+  box-shadow: 0 8px 18px #0003, inset 0 0 18px #a7874510;
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+}
+
+.polaroid__front {
+  padding: 12px 12px 36px;
+  background: linear-gradient(180deg, #fff8e8 0%, #f4ead6 50%, #e9ddc3 100%);
+}
+
+.polaroid__photo {
+  position: relative;
+  height: 202px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #e8e8e8;
+}
+
+.polaroid__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.polaroid__photo img[hidden] { display: none; }
+
+/* Warm print tint, then film grain and a vignette on top. */
+.polaroid__photo::before,
+.polaroid__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.polaroid__photo::before {
+  background: linear-gradient(180deg, rgba(255, 248, 230, 0.08) 0%, rgba(180, 140, 100, 0.12) 100%);
+  mix-blend-mode: multiply;
+}
+
+.polaroid__photo::after {
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.12) 100%);
+}
+
+.polaroid__caption {
+  position: absolute;
+  bottom: 9.6px;
+  left: 12px;
+  right: 12px;
+  overflow: hidden;
+  color: #4a4a4a;
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+}
+
+.polaroid__tape {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: var(--tape-width);
+  height: 16px;
+  transform: translateX(-50%) rotate(var(--tape-angle));
+  border-radius: 2px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  opacity: 0.92;
+}
+
+.polaroid__tape--cream { background: linear-gradient(180deg, rgba(255, 248, 220, 0.9), rgba(255, 235, 180, 0.85)); }
+.polaroid__tape--pink { background: linear-gradient(180deg, rgba(255, 220, 220, 0.85), rgba(255, 200, 200, 0.8)); }
+.polaroid__tape--blue { background: linear-gradient(180deg, rgba(220, 240, 255, 0.85), rgba(200, 225, 255, 0.8)); }
+.polaroid__tape--mint { background: linear-gradient(180deg, rgba(220, 255, 220, 0.85), rgba(200, 240, 200, 0.8)); }
+.polaroid__tape--peach { background: linear-gradient(180deg, rgba(255, 240, 220, 0.9), rgba(255, 220, 180, 0.85)); }
+
+.polaroid__curl {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 24px;
+  height: 24px;
+  border-bottom-right-radius: 6px;
+  background: linear-gradient(315deg, #e8e8e4 0%, transparent 50%);
+  box-shadow: -1px -1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.polaroid__back {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+  transform: rotateY(180deg);
+  background: linear-gradient(180deg, #fffef9 0%, #f8f5eb 50%, #f0ece0 100%);
+}
+
+/* Ruled paper, with the red margin line. */
+.polaroid__back::before {
+  content: "";
+  position: absolute;
+  inset: 0 20px;
+  background: repeating-linear-gradient(transparent, transparent 27px, #d4cfc0 27px, #d4cfc0 28px);
+  opacity: 0.4;
+}
+
+.polaroid__back::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 35px;
+  width: 1px;
+  height: 100%;
+  background: #e8a0a0;
+  opacity: 0.5;
+}
+
+.polaroid__title,
+.polaroid__date,
+.polaroid__story {
+  position: relative;
+  z-index: 1;
+  margin-left: 24px;
+}
+
+.polaroid__title {
+  margin-bottom: 6px;
+  color: #2a2520;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.polaroid__date {
+  margin-bottom: 14px;
+  color: #574736;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.polaroid__story {
+  color: #4a453d;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* ── Enlarged view ───────────────────────────────────────────────── */
+
+.polaroid-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: rgba(0, 0, 0, 0.7);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: pointer;
+  animation: polaroid-lightbox-fade 0.3s ease-out;
+}
+
+.polaroid-lightbox__close {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.polaroid-lightbox__close:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: scale(1.1);
+}
+
+.polaroid-lightbox__card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 600px;
+  max-height: 80vh;
+  padding: 20px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fffef8;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1);
+  cursor: default;
+  animation: polaroid-lightbox-pop var(--spring, 0.3s ease-out);
+}
+
+.polaroid-lightbox__card img {
+  width: 100%;
+  max-height: 50vh;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.polaroid-lightbox__date {
+  margin-bottom: 4px;
+  color: #999;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.polaroid-lightbox__title {
+  margin-bottom: 8px;
+  color: #333;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.polaroid-lightbox__caption {
+  margin-bottom: 12px;
+  color: #666;
+  font-size: 14px;
+  font-style: italic;
+}
+
+.polaroid-lightbox__story {
+  color: #444;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@keyframes polaroid-lightbox-fade { from { opacity: 0; } }
+@keyframes polaroid-lightbox-pop { from { opacity: 0; scale: 0.8; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .journey *,
+  .polaroid-lightbox,
+  .polaroid-lightbox * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .journey__pin[data-active] .journey__pin-glow { opacity: 0.6; }
+}

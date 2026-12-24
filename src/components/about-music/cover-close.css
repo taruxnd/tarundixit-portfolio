@@ -213,3 +213,25 @@
     transform-origin: top left;
   }
 }
+
+/* Label text rules the cover used to borrow from the polaroid section's Framer stylesheet. */
+[data-framer-component-type="RichTextContainer"] {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  justify-content: flex-start;
+  outline: none;
+}
+
+.about-music-cover p.framer-text {
+  margin: 0;
+  padding: 0;
+  font-family: var(--framer-font-family);
+  font-size: var(--framer-font-size);
+  font-weight: var(--framer-font-weight);
+  letter-spacing: var(--framer-letter-spacing);
+  line-height: 1.2em;
+  color: var(--framer-text-color);
+  text-align: start;
+}

@@ -1,7 +1,6 @@
 /* Custom cursors — pointer-events none, excluded from cursor:none in globals.css */
 
-.you-cursor,
-.figma-cursor {
+.you-cursor {
   position: fixed;
   top: 0;
   left: 0;
@@ -10,10 +9,6 @@
   will-change: transform;
   -webkit-user-select: none;
   user-select: none;
-}
-
-.figma-cursor {
-  z-index: 9998;
 }
 
 .you-cursor {
@@ -58,51 +53,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .you-cursor__arrow,
-  .figma-cursor__tag,
-  .figma-cursor {
+  .figma-cursor__tag {
     transition: none;
   }
-}
-
-.figma-marquee {
-  position: fixed;
-  z-index: 9997;
-  pointer-events: none;
-  box-sizing: border-box;
-  border: 2px solid #18a0fb;
-  background: transparent;
-  transition: opacity 0.32s ease;
-}
-
-.figma-marquee__handle {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  box-sizing: border-box;
-  background: #fff;
-  border: 1.5px solid #18a0fb;
-}
-
-.figma-marquee__handle[data-corner="tl"] {
-  top: 0;
-  left: 0;
-  transform: translate(-50%, -50%);
-}
-
-.figma-marquee__handle[data-corner="tr"] {
-  top: 0;
-  right: 0;
-  transform: translate(50%, -50%);
-}
-
-.figma-marquee__handle[data-corner="bl"] {
-  bottom: 0;
-  left: 0;
-  transform: translate(-50%, 50%);
-}
-
-.figma-marquee__handle[data-corner="br"] {
-  bottom: 0;
-  right: 0;
-  transform: translate(50%, 50%);
 }

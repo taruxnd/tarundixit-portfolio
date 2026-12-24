@@ -254,7 +254,11 @@ function halo(parent: T.Group, r: number, core: number) {
   return mesh;
 }
 
-function lantern(scene: T.Group, drop: number) {
+/**
+ * The hero's lantern, also hung from the footer tree. `unit` is the lamp's
+ * size in world units; its point light is scaled to reach just as far.
+ */
+export function lantern(scene: T.Group, drop: number, unit = 1) {
   const brass = 0x96571e;
   const antique = 0x543119;
   const mount = group(scene, 0, drop);
@@ -364,7 +368,7 @@ function lantern(scene: T.Group, drop: number) {
     const dot = halo(lamp, 0.105, 2.35);
     return { dot, seed: random() * tau };
   });
-  const lampLight = new T.PointLight(0xffae36, 1.05, 2.35);
+  const lampLight = new T.PointLight(0xffae36, 1.05 * unit * unit, 2.35 * unit);
   lampLight.position.set(0, 0, 0);
   lamp.add(lampLight);
   function animate(t: number, elapsed: number, hover: number) {
@@ -375,7 +379,7 @@ function lantern(scene: T.Group, drop: number) {
     mount.rotation.z = 0.041 * Math.sin(1.6 * t) + 0.39 * kick;
     lamp.rotation.y = 0.146 * Math.cos(t * 0.76) + 0.41 * kick;
     const glow = 0.11 * hover + 0.66 * flash;
-    lampLight.intensity = 0.68 + glow * 2.8;
+    lampLight.intensity = (0.68 + glow * 2.8) * unit * unit;
     amber.scale.setScalar(1 + 0.06 * Math.sin(2.71 * t) + glow);
     inner.scale.setScalar(
       1 + 0.048 * Math.sin(5 * t) + 0.028 * Math.sin(7.31 * t) + glow,
@@ -395,7 +399,13 @@ function lantern(scene: T.Group, drop: number) {
 
 // A single draw call for the swarm, including three progressively fainter
 // samples of each flight path. All positions use the hero's orthographic units.
-function release(scene: T.Scene, width: number, scale: number) {
+// They gather around `gather` (the hero's moon) before drifting down.
+export function release(
+  scene: T.Object3D,
+  width: number,
+  scale: number,
+  gather = { x: width * 0.4, y: 7.38 },
+) {
   const count = 42,
     samples = 4;
   const rand = createSeededRandom(144);
@@ -460,9 +470,9 @@ function release(scene: T.Scene, width: number, scale: number) {
         // Fan out below the navigation, circle the moon, then come down
         // along the outer edge before fanning into the meadow.
         let x =
-          mix(start.x, width * 0.4, flight) + p.radius * Math.cos(a) * orbit;
+          mix(start.x, gather.x, flight) + p.radius * Math.cos(a) * orbit;
         let y =
-          mix(start.y, 7.38, flight) -
+          mix(start.y, gather.y, flight) -
           arc * (0.14 + p.height * 0.47) +
           p.radius * Math.sin(a) * orbit;
         x +=

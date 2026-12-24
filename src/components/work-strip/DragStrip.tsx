@@ -1,5 +1,6 @@
 "use client";
 
+import LazyVideo from "@/components/LazyVideo";
 import WipPlaceholder from "@/components/wip/WipPlaceholder";
 import { WORK_IN_PROGRESS } from "@/lib/workInProgress";
 
@@ -71,13 +72,6 @@ export default function DragStrip({ frames, label }: DragStripProps) {
     measure();
     paint(0);
 
-    const updateInView = () => {
-      const rect = viewport.getBoundingClientRect();
-      inViewRef.current =
-        rect.bottom > 80 && rect.top < window.innerHeight - 80;
-    };
-    updateInView();
-
     const onResize = () => {
       const ratio =
         halfRef.current > 0 ? offsetRef.current / halfRef.current : 0;
@@ -95,7 +89,6 @@ export default function DragStrip({ frames, label }: DragStripProps) {
     );
     observer.observe(viewport);
     window.addEventListener("resize", onResize);
-    window.addEventListener("scroll", updateInView, { passive: true });
 
     const imgs = track.querySelectorAll("img");
     imgs.forEach((img) => {
@@ -134,7 +127,6 @@ export default function DragStrip({ frames, label }: DragStripProps) {
       window.clearTimeout(remasureTimer);
       observer.disconnect();
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("scroll", updateInView);
     };
   }, [visibleFrames.length]);
 
@@ -188,17 +180,11 @@ export default function DragStrip({ frames, label }: DragStripProps) {
             {WORK_IN_PROGRESS ? (
               <WipPlaceholder />
             ) : frame.type === "video" ? (
-              <video
+              <LazyVideo
+                src={frame.src}
                 poster={frame.poster}
                 aria-label={frame.alt}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-              >
-                <source src={frame.src} type="video/mp4" />
-              </video>
+              />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img
