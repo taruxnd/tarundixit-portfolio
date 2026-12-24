@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as T from "three";
-import { release } from "@/app/moonlit/skyDetails";
+import { release, type Gather } from "@/app/moonlit/skyDetails";
 import { buildOak } from "./FireflyOak";
 import { getTreeLayout } from "./courtGeometry";
 
@@ -74,6 +74,25 @@ export default function TreeHouseScene() {
       sky.clear();
       oak = undefined;
     };
+    // Fireflies leave the lantern, circle the photos, then settle in the flowers.
+    const photos = element.parentElement!.querySelectorAll<HTMLElement>(
+      ".footer-note-portrait",
+    );
+    const spots: Gather[] = Array.from(photos, () => ({ x: 0, y: 0 }));
+    const findPhotos = () => {
+      const stage = element.getBoundingClientRect();
+      const unit = sky.scale.x;
+      photos.forEach((photo, i) => {
+        const box = photo.getBoundingClientRect();
+        const x = box.left + box.width / 2 - stage.left;
+        const y = stage.bottom - box.top - box.height / 2;
+        // Undo the hero's camera tilt, which release() allows for.
+        spots[i].x = (x - sky.position.x) / unit;
+        spots[i].y = ((y - sky.position.y) / unit - 0.15) * 0.988936;
+        spots[i].rx = (photo.offsetWidth * 0.62) / unit;
+        spots[i].ry = (photo.offsetHeight * 0.62) / unit;
+      });
+    };
     const flies = element.querySelectorAll<HTMLElement>(".oak-spark");
     const layoutScene = () => {
       const width = element.clientWidth,
@@ -91,14 +110,10 @@ export default function TreeHouseScene() {
         oak.tree.position.x = layout.x;
         oak.tree.scale.setScalar(scale);
         scene.add(oak.tree);
-        // Fireflies leave the lantern, circle the crown, then settle in the flowers.
         const unit = Math.min(height, 540) / STAGE_UNITS;
         sky.position.set(width / 2, -0.7 * unit, 100);
         sky.scale.setScalar(unit);
-        swarm = release(sky, width / unit, 1.1, {
-          x: (layout.x + right * 0.35 * scale - width / 2) / unit,
-          y: (108 * scale) / unit + 0.7,
-        });
+        swarm = release(sky, width / unit, 1.1, spots);
         renderer.setSize(width, height, false);
         camera.right = width;
         camera.top = height;
@@ -140,6 +155,7 @@ export default function TreeHouseScene() {
       if (!still && time >= nextRelease) {
         released = nextRelease;
         nextRelease += RELEASE_EVERY;
+        findPhotos();
       }
       const age = time - released;
       const lit = lamp.matches(":hover, :focus-visible") ? 1 : 0;
@@ -173,6 +189,7 @@ export default function TreeHouseScene() {
       if (media.matches)
         released = time - released < FLIGHT ? -Infinity : time - 5.45;
       else if (time - released > 1.2) released = time;
+      findPhotos();
       nextRelease =
         released === -Infinity ? time + 1.5 : released + RELEASE_EVERY;
       start();

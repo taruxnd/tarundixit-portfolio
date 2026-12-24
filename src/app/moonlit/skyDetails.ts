@@ -399,12 +399,14 @@ export function lantern(scene: T.Group, drop: number, unit = 1) {
 
 // A single draw call for the swarm, including three progressively fainter
 // samples of each flight path. All positions use the hero's orthographic units.
-// They gather around `gather` (the hero's moon) before drifting down.
+// They circle `gather` before drifting down: the hero's moon, unless given other
+// spots to share out between them, each with the half-size `rx`, `ry` to clear.
+export type Gather = { x: number; y: number; rx?: number; ry?: number };
 export function release(
   scene: T.Object3D,
   width: number,
   scale: number,
-  gather = { x: width * 0.4, y: 7.38 },
+  gather: Gather[] = [{ x: width * 0.4, y: 7.38 }],
 ) {
   const count = 42,
     samples = 4;
@@ -457,7 +459,11 @@ export function release(
     swarm.visible = elapsed >= 0 && elapsed < 11;
     if (!swarm.visible) return;
     let index = 0;
-    for (const p of paths) {
+    for (const [i, p] of paths.entries()) {
+      const spot = gather[i % gather.length];
+      const reach = spot.rx === undefined ? 0 : p.height * 0.16;
+      const rx = spot.rx === undefined ? p.radius : spot.rx + reach;
+      const ry = spot.ry === undefined ? p.radius : spot.ry + reach;
       for (let j = 0; j < samples; j++) {
         const age = elapsed - p.delay - j * 0.042;
         if (age <= 0 || age >= 9.35) continue;
@@ -470,11 +476,11 @@ export function release(
         // Fan out below the navigation, circle the moon, then come down
         // along the outer edge before fanning into the meadow.
         let x =
-          mix(start.x, gather.x, flight) + p.radius * Math.cos(a) * orbit;
+          mix(start.x, spot.x, flight) + rx * Math.cos(a) * orbit;
         let y =
-          mix(start.y, gather.y, flight) -
+          mix(start.y, spot.y, flight) -
           arc * (0.14 + p.height * 0.47) +
-          p.radius * Math.sin(a) * orbit;
+          ry * Math.sin(a) * orbit;
         x +=
           Math.sin(curl) *
           (0.16 * arc + 0.26 * Math.sin(Math.PI * ease(age, 0, 1.64))) *

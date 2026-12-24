@@ -328,6 +328,15 @@ body {
   font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Show one side at a time, swapping when the card is edge-on. Some browsers let
+   the photo's tint through to the back if backface-visibility is left to do it. */
+.polaroid__front,
+.polaroid__back { transition: visibility 0s 210ms; }
+.polaroid__back,
+.polaroid[data-flipped] .polaroid__front { visibility: hidden; }
+.polaroid[data-flipped] .polaroid__back { visibility: visible; }
+.polaroid[data-flipped] :is(.polaroid__front, .polaroid__back) { transition-delay: 72ms; }
+
 .polaroid__front {
   padding: 12px 12px 36px;
   background: linear-gradient(180deg, #fff8e8 0%, #f4ead6 50%, #e9ddc3 100%);
