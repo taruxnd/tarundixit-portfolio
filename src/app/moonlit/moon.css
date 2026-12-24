@@ -1,8 +1,8 @@
 .moonlit {
   height: 100svh;
   min-height: 360px;
-  --ui-size: clamp(14px, min(1.65svh, 1.65vw), 30px);
-  --nav-space: clamp(12px, 12svh - 68px, 4svh);
+  --ui-size: var(--nav-size);
+  --nav-space: var(--nav-top);
   --action-size: clamp(14px, min(1.8svh, 1.92vw), 34px);
   --corner-space: clamp(10px, 2svh, 36px);
   grid-template-columns: minmax(0, 1fr);
@@ -24,6 +24,33 @@
 }
 .moonlit > .sky {
   z-index: -3;
+}
+/* Lightning sits between the night and the meadow, so the hills hide it. */
+.moonlit > .storm-sky {
+  z-index: -3;
+  pointer-events: none;
+}
+/* Iron Man's fingers, over the edge of the button he hangs from. */
+.moonlit > .grip {
+  inset: auto;
+  z-index: 1;
+  pointer-events: none;
+}
+/* Brightens the flowers and leaves the black sky black. */
+.storm-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: color-dodge;
+  background: radial-gradient(95% 90% at 34% 40%, #a9c1f2, #5c74ad);
+}
+.storm-light[data-tone="warm"] {
+  background: radial-gradient(75% 85% at 50% 42%, #f2cf95, #7d6240);
+}
+.moonlit > [hidden] {
+  display: none;
 }
 .moonlit-meteors {
   position: absolute;
@@ -181,13 +208,11 @@
 }
 @media (max-aspect-ratio: 1/1) {
   .moonlit {
-    --nav-space: 2svh;
     grid-template-rows: var(--nav-space) auto 1fr 18%;
   }
 }
 @media (max-width: 767px) {
   .moonlit {
-    --ui-size: 13px;
     --action-size: clamp(14px, 1.8svh, 16px);
   }
   .moonlit .greeting {
@@ -196,8 +221,6 @@
 }
 @media (max-height: 680px) {
   .moonlit {
-    --nav-space: 2svh;
-    --ui-size: 13px;
     --corner-space: 7px;
   }
   .moonlit h1 {
@@ -241,6 +264,42 @@
   .moonlit .scene-controls .motion-toggle {
     padding: 0;
   }
+}
+/* The headline makes room for the clash, then returns charged by both. */
+.moonlit > section {
+  transition:
+    opacity 0.7s ease,
+    visibility 0s;
+}
+.moonlit[data-storm="clash"] > section {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.8s ease,
+    visibility 0s 0.8s;
+}
+.moonlit h1 span {
+  transition:
+    color 0.8s ease,
+    text-shadow 0.8s ease;
+  text-shadow: 0 0 0.1em transparent;
+}
+.moonlit[data-storm="home"] h1 span {
+  transition-duration: 0.5s;
+}
+.moonlit[data-storm="home"] .by-design {
+  color: #cfe2ff;
+  text-shadow:
+    0 0 0.06em #6ea8ff,
+    0 0 0.3em #2f74ff,
+    0 0 0.75em #1c55e0;
+}
+.moonlit[data-storm="home"] .by-code {
+  color: #ffe6b0;
+  text-shadow:
+    0 0 0.06em #ffbf4d,
+    0 0 0.3em #ff9620,
+    0 0 0.75em #c96200;
 }
 .moonlit .lantern-trigger {
   position: absolute;
@@ -293,6 +352,12 @@
   transform-origin: 16% 78%;
   translate: min(0px, calc(var(--room, 100vw) - 100%)) 0;
   --delay: 270ms;
+}
+.thor .thought-cloud {
+  background-image: url("/storm-thought.svg");
+}
+.moonlit .thor[data-called] {
+  visibility: hidden;
 }
 .thought ellipse {
   transform-box: fill-box;
@@ -350,4 +415,9 @@
   #top:has(> .moonlit) {
     overflow-x: clip;
   }
+}
+
+/* The workshop and storm are only mounted on wide screens. */
+.moonlit:has(.thor[hidden]) .scene-controls .storm-sound {
+  display: none;
 }

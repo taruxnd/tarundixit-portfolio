@@ -48,24 +48,34 @@ export function thrusters(boots: T.Object3D[]) {
       uniform float power;
       void main(){
         p=vec2(uv.x*2.-1.,.94-uv.y);
-        vec3 v=position;
-        v.y*=.085+.5*power;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);
+        // Face the plume across the projected ankle axis even when the boot
+        // turns sideways. The flame length still follows the sole in 3D.
+        vec4 at=modelViewMatrix*vec4(0.,position.y*(.085+.5*power),0.,1.);
+        vec2 axis=modelViewMatrix[1].xy;
+        float span=length(axis);
+        vec2 across=span>.0001?vec2(axis.y,-axis.x)/span:vec2(1.,0.);
+        at.xy+=across*position.x*length(modelViewMatrix[0].xyz);
+        gl_Position=projectionMatrix*at;
       }`,
     fragmentShader: `
       varying vec2 p;
       uniform float power,clock;
       void main(){
         float y=max(p.y,0.);
-        float ripple=sin(54.*y-33.*clock)+.45*sin(103.*y-52.*clock);
-        float x=abs(p.x+.035*y*ripple);
-        float width=.21*(1.-y)+.012*ripple+.012;
-        float plume=exp(-x*x/(width*width))*smoothstep(-.05,0.,p.y)*(1.-smoothstep(.15,.88,y));
-        float bloom=exp(-5.*length(vec2(x,2.7*p.y)));
-        float mist=exp(-x*5.)*(1.-smoothstep(.0,.91,y))*smoothstep(-.05,.0,p.y);
-        vec3 color=vec3(.15,.52,1.)*(mist+1.6*bloom)+vec3(.74,.95,1.)*plume*1.9;
-        float fade=smoothstep(-.06,-.01,p.y)*(1.-smoothstep(.76,1.,x));
-        vec3 light=color*power*1.55*fade;
+        // Hot nozzle, pressure diamonds and a turbulent, translucent exhaust.
+        float phase=clock*18.+gl_FragCoord.x*.012;
+        float eddy=sin(32.*y-phase)+.40*sin(63.*y-phase*1.9)+.23*sin(127.*y-phase*2.7);
+        float x=abs(p.x+.042*y*eddy);
+        float cells=.5+.5*cos(35.*y-2.*sin(phase*.3));
+        float radius=.165*(1.-.58*y)+.032*cells+.022*eddy*y;
+        float core=exp(-pow(x/max(radius,.038),2.))*(1.-smoothstep(.04,.72,y));
+        float exhaust=exp(-x*(5.8-2.5*y))*(1.-smoothstep(.12,.94,y));
+        float flare=exp(-6.8*length(vec2(x*.68,2.4*p.y)));
+        float heat=exp(-x*14.)*pow(cells,4.)*(1.-smoothstep(.08,.58,y));
+        vec3 color=vec3(.11,.42,1.)*exhaust+vec3(.44,.85,1.)*core;
+        color+=vec3(.94,.99,1.)*(core*.72+heat*.86+flare*1.7);
+        float fade=smoothstep(-.055,.008,p.y)*(1.-smoothstep(.66,1.,x));
+        vec3 light=color*power*1.32*fade;
         gl_FragColor=vec4(light,min(1.,light.g));
       }`,
   });

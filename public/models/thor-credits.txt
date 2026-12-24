@@ -1,0 +1,4 @@
+Thor (Textured) (No Rig) by CAPTAAINR (https://sketchfab.com/CAPTAAINR)
+https://sketchfab.com/3d-models/thor-textured-no-rig-266488af3874414a8dfa9f488e738aed
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Adaptation for this portfolio adds a skeleton and animation, and optimizes the mesh and textures.
