@@ -1,5 +1,26 @@
 /* Compact liquid-glass navbar */
 
+/* Shared with the hero's own nav (moon.css), so the swap on scroll is invisible. */
+:root {
+  --nav-size: clamp(14px, min(1.65svh, 1.65vw), 30px);
+  --nav-top: clamp(12px, 12svh - 68px, 4svh);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  :root { --nav-top: 2svh; }
+}
+
+@media (max-width: 767px) {
+  :root { --nav-size: 13px; }
+}
+
+@media (max-height: 680px) {
+  :root {
+    --nav-size: 13px;
+    --nav-top: 2svh;
+  }
+}
+
 .portfolio-navbar,
 .portfolio-dock {
   --nav-text: #525252;
@@ -16,17 +37,15 @@
 
 .portfolio-navbar {
   position: fixed;
-  top: max(2rem, calc(env(safe-area-inset-top, 0px) + 0.75rem));
+  top: max(var(--nav-top), env(safe-area-inset-top, 0px));
   left: 50%;
   z-index: 50;
   width: fit-content;
-  max-width: min(
-    calc(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)),
-    680px
-  );
-  -webkit-transform: translateX(-50%) scale(0.972);
-  transform: translateX(-50%) scale(0.972);
-  transform-origin: top center;
+  max-width: calc(100vw - 1.5rem - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  font-family: var(--font-hero-instrument-sans), sans-serif;
+  font-size: var(--nav-size);
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -39,12 +58,6 @@
   --lg-tint-mid: rgba(255, 255, 255, 0.28);
   --lg-tint-bot: rgba(255, 255, 255, 0.18);
   --lg-shadow: 0 12px 40px rgba(15, 23, 42, 0.1), 0 4px 16px rgba(99, 102, 241, 0.12);
-}
-
-@media (min-width: 640px) {
-  .portfolio-navbar {
-    top: max(2.25rem, calc(env(safe-area-inset-top, 0px) + 1rem));
-  }
 }
 
 .portfolio-navbar__shell {
@@ -206,8 +219,8 @@
 .portfolio-navbar__row {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 0.85rem;
+  /* The extra pixel stands in for the hero nav's border. */
+  padding: 1px calc(1em + 1px);
 }
 
 .portfolio-navbar__links {
@@ -215,7 +228,7 @@
   flex: 1;
   align-items: center;
   justify-content: center;
-  gap: 0.15rem;
+  gap: min(1vw, 1.2em);
   padding: 0;
 }
 
@@ -295,23 +308,35 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 34px;
-  padding: 0 1rem;
-  border-radius: 999px;
+  padding: 0.95em 0.75em;
+  position: relative;
   text-decoration: none;
   color: inherit;
+}
+
+/* The hover pill is slimmer than the link's click area. */
+.portfolio-navbar__link::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 16.5px);
+  left: calc(0.75em - 15.5px);
+  right: calc(0.75em - 15.5px);
+  height: 33px;
+  border-radius: 999px;
   transition: background-color 0.2s ease;
 }
 
-.portfolio-navbar__link:hover,
-.portfolio-navbar__link:focus-visible {
+.portfolio-navbar__link:hover::before,
+.portfolio-navbar__link:focus-visible::before {
   background: rgba(255, 255, 255, 0.28);
-  outline: none;
 }
 
+.portfolio-navbar__link:focus-visible { outline: none; }
+
 .portfolio-navbar__link-mask {
+  position: relative;
   display: block;
-  height: 20px;
+  height: 1.5em;
   overflow: hidden;
 }
 
@@ -324,16 +349,14 @@
 
 .portfolio-navbar__link:hover .portfolio-navbar__link-stack,
 .portfolio-navbar__cta:hover .portfolio-navbar__link-stack {
-  -webkit-transform: translateY(-20px);
-  transform: translateY(-20px);
+  -webkit-transform: translateY(-1.5em);
+  transform: translateY(-1.5em);
 }
 
 .portfolio-navbar__link-line {
   display: block;
-  height: 20px;
-  line-height: 20px;
-  font-size: 14px;
-  font-weight: 500;
+  height: 1.5em;
+  line-height: 1.5;
   color: var(--nav-text);
   white-space: nowrap;
 }
@@ -414,8 +437,8 @@
 /* Dark mode — lamp off */
 [data-theme="dark"] .portfolio-navbar,
 [data-theme="dark"] .portfolio-dock {
-  --nav-text: #a3a3a3;
-  --nav-text-hover: #f5f5f5;
+  --nav-text: #ddd;
+  --nav-text-hover: #fff;
   --lg-tint-top: rgba(30, 30, 30, 0.72);
   --lg-tint-mid: rgba(20, 20, 20, 0.55);
   --lg-tint-bot: rgba(12, 12, 12, 0.45);

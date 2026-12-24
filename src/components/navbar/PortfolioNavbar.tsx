@@ -5,6 +5,7 @@ import { BookOpen, BriefcaseBusiness, Mail, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { instrumentSans } from "@/lib/heroFonts";
 import { navLinks } from "./data";
 import LiquidGlass from "./LiquidGlass";
 import { useNavbarScroll } from "./useNavbarScroll";
@@ -101,7 +102,7 @@ export default function PortfolioNavbar({ dockOnly = false }: { dockOnly?: boole
   return (
     <>
       {!dockOnly && (
-        <header className="portfolio-navbar" data-scrolled={scrolled ? "true" : undefined}>
+        <header className={`portfolio-navbar ${instrumentSans.variable}`} data-scrolled={scrolled ? "true" : undefined}>
           <nav aria-label="Main navigation" className="portfolio-navbar__shell">
             <div className="portfolio-navbar__glow" aria-hidden>
               <div className="portfolio-navbar__glow-beam" />
