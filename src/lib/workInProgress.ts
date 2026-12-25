@@ -22,3 +22,13 @@ export const MORE_ABOUT_VISIBLE = !REVIEW_MODE;
 /** Links pointing to /more-about-me. Off for now; the page itself still works. */
 const MORE_ABOUT_LINKED = false;
 export const MORE_ABOUT_LINKS = MORE_ABOUT_VISIBLE && MORE_ABOUT_LINKED;
+
+/**
+ * Case studies are being redone. While false, their links show a "work in
+ * progress" note and their pages send visitors back to the home page.
+ * Set to true (and restart the dev server) to open them again, everywhere.
+ */
+export const CASE_STUDIES_OPEN = false;
+
+/** Tells the home page that a visitor was sent back from a closed case study. */
+export const CLOSED_PARAM = "wip";

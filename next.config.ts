@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { CASE_STUDIES_OPEN, CLOSED_PARAM } from "./src/lib/workInProgress";
 
 const nextConfig: NextConfig = {
   env: {
@@ -21,6 +22,18 @@ const nextConfig: NextConfig = {
         pathname: "/gh/taruxnd/**",
       },
     ],
+  },
+  // While the case studies are closed, every page under /work goes home before
+  // any of it is sent. Images and videos in public/work still load.
+  async redirects() {
+    if (CASE_STUDIES_OPEN) return [];
+    return [
+      {
+        source: "/work/:page((?!.*\\.(?:webp|png|jpg|jpeg|svg|gif|mp4|webm|json)$).+)",
+        destination: `/?${CLOSED_PARAM}=1#work`,
+        permanent: false,
+      },
+    ];
   },
   // Safari aggressively caches localhost CSS/JS; keep local always fresh.
   async headers() {

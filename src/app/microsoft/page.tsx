@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import CaseStudyLink from "@/components/work-in-progress/CaseStudyLink";
 import { ArrowUpRight } from "lucide-react";
 import LiquidGlass from "@/components/navbar/LiquidGlass";
 import { assetUrl } from "@/lib/cdnAssets";
@@ -95,7 +96,7 @@ export default async function MicrosoftPage({
           <h2 id="ms-work" className="ms-heading">What I’ve shipped</h2>
           <div className="ms-work">
             {WORK.map((item) => (
-              <Link key={item.href} href={item.href} className="ms-card-link" data-cursor="interactive">
+              <CaseStudyLink key={item.href} href={item.href} className="ms-card-link" data-cursor="interactive">
                 <LiquidGlass className="ms-card">
                 <span className="ms-card__label">{item.label}</span>
                 <span className="ms-card__title">
@@ -113,7 +114,7 @@ export default async function MicrosoftPage({
                   </span>
                 ) : null}
                 </LiquidGlass>
-              </Link>
+              </CaseStudyLink>
             ))}
           </div>
         </section>

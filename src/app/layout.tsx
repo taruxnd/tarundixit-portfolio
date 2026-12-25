@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { geistSerif } from "@/lib/heroFonts";
 import SiteShell from "@/components/SiteShell";
+import WorkInProgressToast from "@/components/work-in-progress/WorkInProgressToast";
 import "./globals.css";
 
 // Self-hosted (src/fonts) so builds never fetch from Google Fonts.
@@ -38,6 +39,7 @@ export default function RootLayout({
     >
       <body className={`${inter.variable} ${geistSerif.variable} font-sans antialiased`}>
         <SiteShell>{children}</SiteShell>
+        <WorkInProgressToast />
       </body>
     </html>
   );

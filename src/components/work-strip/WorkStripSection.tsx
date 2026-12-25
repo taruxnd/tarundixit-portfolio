@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useState } from "react";
 import DragStrip from "./DragStrip";
 import ClientStrip from "@/components/client-strip/ClientStrip";
+import CaseStudyLink from "@/components/work-in-progress/CaseStudyLink";
 import VideoLightbox from "./VideoLightbox";
 import { workProjects, type WorkProject } from "./workProjects";
 import "./work-strip.css";
@@ -41,13 +42,13 @@ function ProjectPanel({ project }: { project: WorkProject }) {
                 {primaryCta}
               </span>
             ) : (
-              <Link
+              <CaseStudyLink
                 href={project.href}
                 data-cursor="interactive"
                 className="xhulia-panel__cta xhulia-panel__cta--primary"
               >
                 {primaryCta}
-              </Link>
+              </CaseStudyLink>
             )}
 
             {project.video && PROJECT_LINKS_LIVE ? (

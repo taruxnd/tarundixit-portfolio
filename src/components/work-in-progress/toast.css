@@ -1,0 +1,59 @@
+/* Small note that rises from the bottom when a closed case study is opened. */
+.wip-toast {
+  position: fixed;
+  inset: auto 0 clamp(24px, 4svh, 44px);
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.wip-toast__note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px 13px 16px;
+  color: #f4f0e8;
+  background: linear-gradient(#25231f, #100f0d);
+  border: 1px solid #efd39766;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 2px #ffffff26, 0 10px 34px #000a;
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  animation: wip-toast-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+.wip-toast__note svg {
+  flex: none;
+  color: #efc56a;
+  transform-origin: 20% 85%;
+  animation: wip-toast-tap 0.5s ease-in-out 0.32s 2;
+}
+
+.wip-toast__note[data-leaving] { animation: wip-toast-out 0.24s ease-in both; }
+
+@keyframes wip-toast-in {
+  from { opacity: 0; transform: translateY(22px) scale(0.96); }
+}
+@keyframes wip-toast-out {
+  to { opacity: 0; transform: translateY(12px); }
+}
+@keyframes wip-toast-tap {
+  40% { transform: rotate(-24deg); }
+  65% { transform: rotate(7deg); }
+}
+
+/* Sit above the dock wherever it replaces the navbar. */
+@media (max-width: 767px), (max-width: 1023px) and (hover: none) and (pointer: coarse) {
+  .wip-toast { bottom: calc(max(1rem, env(safe-area-inset-bottom, 0px) + 0.5rem) + 84px); }
+  .wip-toast__note { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wip-toast__note { animation: none; }
+  .wip-toast__note svg { animation: none; }
+}
