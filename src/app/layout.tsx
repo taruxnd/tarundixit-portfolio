@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { geistSerif } from "@/lib/heroFonts";
+import InspectNote from "@/components/InspectNote";
 import SiteShell from "@/components/SiteShell";
 import WorkInProgressToast from "@/components/work-in-progress/WorkInProgressToast";
 import "./globals.css";
@@ -38,6 +39,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
     >
       <body className={`${inter.variable} ${geistSerif.variable} font-sans antialiased`}>
+        <InspectNote />
         <SiteShell>{children}</SiteShell>
         <WorkInProgressToast />
       </body>
